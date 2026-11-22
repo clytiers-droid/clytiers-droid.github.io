@@ -64,7 +64,7 @@
       z-index: 10;
     }
 
-    /* 🟣 タップ・引き波専用・最前面（一番上）に描画するキャンバス */
+    /* 🟣 タップ時専用・最前面（一番上）に描画するキャンバス */
     #click-particles-canvas {
       position: fixed;
       top: 0; left: 0;
@@ -232,7 +232,6 @@
 
     /* 3Dスキン表示 */
     #skin3d canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
-    #skin3d canvas:active { cursor: grabbing; }
 
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #07030d; }
@@ -358,7 +357,7 @@
 
   <!-- 🟣 背景の通常ネザー粒子用キャンバス -->
   <canvas id="nether-particles"></canvas>
-  <!-- 🟣 タップ・引き波専用・最前面のネザー粒子用キャンバス -->
+  <!-- 🟣 タップ時専用・最前面のネザー粒子用キャンバス -->
   <canvas id="click-particles-canvas"></canvas>
 
   <!-- Header -->
@@ -546,10 +545,10 @@
         </div>
         <div class="relative group mt-2 shrink-0">
           <div class="absolute -inset-1 bg-gradient-to-r from-purple-600 to-pink-600 rounded-xl blur opacity-40 group-hover:opacity-75 transition duration-300"></div>
-          <div class="relative w-24 h-36 sm:w-28 sm:h-40 bg-brand-dark/90 rounded-xl border border-brand-purple/50 flex items-center justify-center p-1.5 overflow-hidden">
-            <!-- 3Dスキン表示 -->
+          <div class="relative w-24 h-36 sm:w-28 sm:h-40 bg-brand-dark/90 rounded-xl border border-brand-purple/50 flex items-center justify-center p-2 overflow-hidden">
+            <!-- 3Dスキン表示（スキンを取得できたとき） -->
             <div id="skin3d" class="hidden w-full h-full"></div>
-            <!-- 2Dフォールバック表示 -->
+            <!-- 2D表示（統合版でskin未登録のとき・3D失敗時のフォールバック） -->
             <img id="modal-fullbody" src="" alt="Skin" onerror="handleModalSkinError(this)" class="h-full object-contain object-bottom filter drop-shadow-[0_0_10px_rgba(168,85,247,0.7)]">
           </div>
         </div>
@@ -560,7 +559,7 @@
             <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
             <span class="text-[10px] sm:text-[11px] font-mono text-gray-300" id="modal-edition-badge">Verified Player</span>
           </div>
-          <!-- スキン読み込みエラー時の通知＆コピーボタン -->
+          <!-- skinの注意・失敗理由＆コピーボタン -->
           <div id="modal-skin-note-wrap" class="hidden mt-2 space-y-1.5">
             <div id="modal-skin-note" class="text-[10px] font-mono text-amber-300 leading-snug break-all"></div>
             <div id="modal-skin-copy-actions" class="hidden flex flex-wrap gap-1.5">
@@ -791,44 +790,34 @@
     }
 
     /* ========================================================
-       🟣 タップ・クリック波紋 ＋ 長押しドラッグ時の引き波エフェクト
+       🟣 クリック時：サクッと消える波紋 ＆ 最前面で約0.7秒で消える飛び散り粒子
        ======================================================== */
     const clickParticles = [];
-    const wakeRipples = [];
 
-    const dragState = {
-      active: false,
-      lastX: 0,
-      lastY: 0,
-      lastSpawnX: 0,
-      lastSpawnY: 0,
-      lastTime: 0
-    };
-
-    function spawnTapEffect(x, y) {
+    window.addEventListener('click', (e) => {
       const fog = document.createElement('div');
       fog.className = 'water-ripple-fog';
       const fogSize = 65;
       fog.style.width = fogSize + 'px';
       fog.style.height = fogSize + 'px';
-      fog.style.left = (x - fogSize / 2) + 'px';
-      fog.style.top = (y - fogSize / 2) + 'px';
+      fog.style.left = (e.clientX - fogSize / 2) + 'px';
+      fog.style.top = (e.clientY - fogSize / 2) + 'px';
 
       const outerRipple = document.createElement('div');
       outerRipple.className = 'water-ripple-outer';
       const outerSize = 55;
       outerRipple.style.width = outerSize + 'px';
       outerRipple.style.height = outerSize + 'px';
-      outerRipple.style.left = (x - outerSize / 2) + 'px';
-      outerRipple.style.top = (y - outerSize / 2) + 'px';
+      outerRipple.style.left = (e.clientX - outerSize / 2) + 'px';
+      outerRipple.style.top = (e.clientY - outerSize / 2) + 'px';
       
       const innerRipple = document.createElement('div');
       innerRipple.className = 'water-ripple-inner';
       const innerSize = 25;
       innerRipple.style.width = innerSize + 'px';
       innerRipple.style.height = innerSize + 'px';
-      innerRipple.style.left = (x - innerSize / 2) + 'px';
-      innerRipple.style.top = (y - innerSize / 2) + 'px';
+      innerRipple.style.left = (e.clientX - innerSize / 2) + 'px';
+      innerRipple.style.top = (e.clientY - innerSize / 2) + 'px';
       
       document.body.appendChild(fog);
       document.body.appendChild(outerRipple);
@@ -842,8 +831,8 @@
         const angle = Math.random() * Math.PI * 2;
         const speed = Math.random() * 2.8 + 1.2;
         clickParticles.push({
-          x: x,
-          y: y,
+          x: e.clientX,
+          y: e.clientY,
           size: Math.random() * 2.8 + 1.5,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed - 0.4,
@@ -853,88 +842,7 @@
           maxLife: 42
         });
       }
-    }
-
-    function spawnWakeSegment(x, y, vx, vy, speed) {
-      const angle = Math.atan2(vy, vx);
-      const intensity = Math.min(1.65, Math.max(0.55, speed / 16));
-
-      // 水をスッと切ったときに広がる楕円形の引き波
-      wakeRipples.push({
-        x: x,
-        y: y,
-        angle: angle,
-        rx: 11 * intensity,
-        ry: 5 * intensity,
-        growX: 30 * intensity,
-        growY: 14 * intensity,
-        driftX: -Math.cos(angle) * 0.85,
-        driftY: -Math.sin(angle) * 0.85,
-        alpha: 0.85,
-        life: 0,
-        maxLife: 34,
-        color: Math.random() > 0.4 ? '217, 70, 239' : '168, 85, 247'
-      });
-
-      // 引き波の後方に流れる紫の霧・水しぶき粒子
-      const count = speed > 10 ? 3 : 2;
-      for (let i = 0; i < count; i++) {
-        const spread = (Math.random() - 0.5) * 1.15;
-        const backAngle = angle + Math.PI + spread;
-        const pSpeed = (Math.random() * 1.8 + 0.6) * Math.min(1.5, 0.7 + speed / 24);
-
-        clickParticles.push({
-          x: x + (Math.random() - 0.5) * 10,
-          y: y + (Math.random() - 0.5) * 10,
-          size: Math.random() * 2.4 + 1.2,
-          vx: Math.cos(backAngle) * pSpeed + vx * 0.08,
-          vy: Math.sin(backAngle) * pSpeed + vy * 0.08,
-          alpha: 0.9,
-          color: Math.random() > 0.5 ? '#e879f9' : '#c084fc',
-          life: 0,
-          maxLife: 32
-        });
-      }
-    }
-
-    window.addEventListener('pointerdown', (e) => {
-      dragState.active = true;
-      dragState.lastX = e.clientX;
-      dragState.lastY = e.clientY;
-      dragState.lastSpawnX = e.clientX;
-      dragState.lastSpawnY = e.clientY;
-      dragState.lastTime = performance.now();
-      spawnTapEffect(e.clientX, e.clientY);
-    }, { passive: true });
-
-    window.addEventListener('pointermove', (e) => {
-      if (!dragState.active) return;
-
-      const now = performance.now();
-      const dt = Math.max(8, now - dragState.lastTime);
-      const dx = e.clientX - dragState.lastX;
-      const dy = e.clientY - dragState.lastY;
-      const stepDist = Math.hypot(dx, dy);
-      const speed = (stepDist / dt) * 16;
-
-      dragState.lastX = e.clientX;
-      dragState.lastY = e.clientY;
-      dragState.lastTime = now;
-
-      const distFromSpawn = Math.hypot(e.clientX - dragState.lastSpawnX, e.clientY - dragState.lastSpawnY);
-      if (distFromSpawn >= 10 && stepDist > 0.5) {
-        spawnWakeSegment(e.clientX, e.clientY, dx, dy, speed);
-        dragState.lastSpawnX = e.clientX;
-        dragState.lastSpawnY = e.clientY;
-      }
-    }, { passive: true });
-
-    function finishPointerDrag() {
-      dragState.active = false;
-    }
-
-    window.addEventListener('pointerup', finishPointerDrag, { passive: true });
-    window.addEventListener('pointercancel', finishPointerDrag, { passive: true });
+    });
 
     window.addEventListener('DOMContentLoaded', () => {
       const bgCanvas = document.getElementById('nether-particles');
@@ -989,46 +897,6 @@
         });
 
         clickCtx.clearRect(0, 0, clickCanvas.width, clickCanvas.height);
-
-        // 引き波リング描画
-        for (let i = wakeRipples.length - 1; i >= 0; i--) {
-          const w = wakeRipples[i];
-          w.life++;
-          const progress = w.life / w.maxLife;
-          const easeOut = 1 - Math.pow(1 - progress, 2);
-
-          const curRx = w.rx + w.growX * easeOut;
-          const curRy = w.ry + w.growY * easeOut;
-          const curAlpha = Math.max(0, w.alpha * (1 - progress));
-
-          w.x += w.driftX;
-          w.y += w.driftY;
-
-          clickCtx.save();
-          clickCtx.translate(w.x, w.y);
-          clickCtx.rotate(w.angle);
-
-          clickCtx.beginPath();
-          clickCtx.ellipse(0, 0, curRx, curRy, 0, 0, Math.PI * 2);
-          clickCtx.fillStyle = `rgba(${w.color}, ${curAlpha * 0.14})`;
-          clickCtx.fill();
-
-          clickCtx.beginPath();
-          clickCtx.ellipse(0, 0, curRx, curRy, 0, 0, Math.PI * 2);
-          clickCtx.strokeStyle = `rgba(${w.color}, ${curAlpha})`;
-          clickCtx.lineWidth = Math.max(0.8, 2 * (1 - progress * 0.6));
-          clickCtx.shadowBlur = 10;
-          clickCtx.shadowColor = '#e879f9';
-          clickCtx.stroke();
-
-          clickCtx.restore();
-
-          if (w.life >= w.maxLife) {
-            wakeRipples.splice(i, 1);
-          }
-        }
-
-        // 飛び散り粒子描画
         for (let i = clickParticles.length - 1; i >= 0; i--) {
           const cp = clickParticles[i];
           cp.life++;
@@ -1644,7 +1512,7 @@
     }
 
     /* ========================================================
-       🟣 スキン取得（ベース層自動補完なし・本来の比率で描画）
+       🟣 スキン取得（一覧・モーダル共通）
        ======================================================== */
     const SKIN_SOURCES = [
       { name: "mc-heads", url: id => `https://mc-heads.net/skin/${id}` },
@@ -1725,7 +1593,6 @@
       }
       return true;
     }
-
     function isAreaBlack(d, x, y, w, h) {
       for (let yy = 0; yy < h; yy++) {
         for (let xx = 0; xx < w; xx++) {
@@ -1740,6 +1607,70 @@
       const areas = [[50, 16, 2, 4], [54, 20, 2, 12], [42, 48, 2, 4], [46, 52, 2, 12]];
       return areas.every(a => isAreaTransparent(d, a[0], a[1], a[2], a[3])) ||
              areas.every(a => isAreaBlack(d, a[0], a[1], a[2], a[3]));
+    }
+
+    function faceRects(u, v, w, h, dd) {
+      return [
+        [u + dd,         v,      w,  dd],
+        [u + dd + w,     v,      w,  dd],
+        [u,              v + dd, dd, h ],
+        [u + dd,         v + dd, w,  h ],
+        [u + dd + w,     v + dd, dd, h ],
+        [u + 2 * dd + w, v + dd, w,  h ]
+      ];
+    }
+
+    function fixBaseLayer(d, slim) {
+      const aw = slim ? 3 : 4;
+      const parts = [
+        { base: [0, 0, 8, 8, 8],        over: [32, 0]  },
+        { base: [16, 16, 8, 12, 4],     over: [16, 32] },
+        { base: [40, 16, aw, 12, 4],    over: [40, 32] },
+        { base: [32, 48, aw, 12, 4],    over: [48, 48] },
+        { base: [0, 16, 4, 12, 4],      over: [0, 32]  },
+        { base: [16, 48, 4, 12, 4],     over: [0, 48]  }
+      ];
+      let total = 0, filled = 0;
+
+      for (const p of parts) {
+        const [u, v, w, h, dd] = p.base;
+        const dx = p.over[0] - u, dy = p.over[1] - v;
+        const rects = faceRects(u, v, w, h, dd);
+
+        let r = 0, g = 0, b = 0, n = 0;
+        for (const [x, y, rw, rh] of rects) {
+          for (let yy = 0; yy < rh; yy++) {
+            for (let xx = 0; xx < rw; xx++) {
+              const i = ((y + yy) * 64 + (x + xx)) * 4;
+              if (d[i + 3] >= 250) { r += d[i]; g += d[i + 1]; b += d[i + 2]; n++; }
+            }
+          }
+        }
+        const avg = n ? [Math.round(r / n), Math.round(g / n), Math.round(b / n)] : [192, 138, 98];
+
+        for (const [x, y, rw, rh] of rects) {
+          for (let yy = 0; yy < rh; yy++) {
+            for (let xx = 0; xx < rw; xx++) {
+              const i = ((y + yy) * 64 + (x + xx)) * 4;
+              total++;
+              const a = d[i + 3];
+              if (a < 255) {
+                if (a < 128) {
+                  filled++;
+                  const oi = ((y + yy + dy) * 64 + (x + xx + dx)) * 4;
+                  if (d[oi + 3] >= 128) {
+                    d[i] = d[oi]; d[i + 1] = d[oi + 1]; d[i + 2] = d[oi + 2];
+                  } else {
+                    d[i] = avg[0]; d[i + 1] = avg[1]; d[i + 2] = avg[2];
+                  }
+                }
+                d[i + 3] = 255;
+              }
+            }
+          }
+        }
+      }
+      return total ? Math.round((filled / total) * 1000) / 10 : 0;
     }
 
     function convertLegacySkin(cx) {
@@ -1793,7 +1724,10 @@
 
       const imgData = cx.getImageData(0, 0, 64, 64);
       const slim = detectSlimFromData(imgData.data);
-      return { cv, slim };
+      const baseFixPct = fixBaseLayer(imgData.data, slim);
+      cx.putImageData(imgData, 0, 0);
+
+      return { cv, slim, baseFixPct };
     }
 
     function loadSkinCanvas(uuid) {
@@ -1873,7 +1807,7 @@
     function loadSteve() {
       if (!stevePromise) {
         stevePromise = loadSkinCanvas(STEVE_UUID)
-          .catch(() => ({ cv: makeProceduralSteve(), slim: false }));
+          .catch(() => ({ cv: makeProceduralSteve(), slim: false, baseFixPct: 0 }));
       }
       return stevePromise;
     }
@@ -1949,95 +1883,12 @@
       });
     }
 
-    /* ========================================================
-       🟣 マイクラ本来の比率に合わせた 3Dキャラクター構築・描画
-       ・全高 32 ユニット（脚 12 + 胴体 12 + 頭 8、中心 y = 16）
-       ・頭: 8×8×8、胴体: 8×12×4、腕: (3 or 4)×12×4、脚: 4×12×4
-       ======================================================== */
-    const LIST_YAW = 0.45;
-    const LIST_PITCH = 0.22;
-    const MODAL_PITCH = 0.18;
-    const MODEL_CENTER_Y = 16;
-    const ROT_SPEED = 0.01;
+    const LIST_YAW = 0.5;
+    const LIST_PITCH = 0.35;
+    const MODAL_PITCH = 0.3;
 
     let rList = null, sList, cList;
     const listImgCache = new Map();
-
-    function rectsFor(u, v, w, h, d) {
-      const R = {
-        right:  { x: u,             y: v + d, w: d, h: h },
-        left:   { x: u + d + w,     y: v + d, w: d, h: h },
-        top:    { x: u + d,         y: v,     w: w, h: d },
-        bottom: { x: u + d + w,     y: v,     w: w, h: d },
-        front:  { x: u + d,         y: v + d, w: w, h: h },
-        back:   { x: u + 2 * d + w, y: v + d, w: w, h: h }
-      };
-      return [R.left, R.right, R.top, R.bottom, R.front, R.back];
-    }
-
-    function remapUV(geom, rects) {
-      const uv = geom.attributes.uv;
-      for (let f = 0; f < 6; f++) {
-        const r = rects[f];
-        for (let k = 0; k < 4; k++) {
-          const i = f * 4 + k;
-          const a = uv.getX(i), b = uv.getY(i);
-          uv.setXY(i, (r.x + a * r.w) / 64, 1 - (r.y + (1 - b) * r.h) / 64);
-        }
-      }
-      uv.needsUpdate = true;
-    }
-
-    function makePart(w, h, d, u, v, inflate, x, y, mat) {
-      const g = new THREE.BoxGeometry(w + inflate * 2, h + inflate * 2, d + inflate * 2);
-      remapUV(g, rectsFor(u, v, w, h, d));
-      const m = new THREE.Mesh(g, mat);
-      m.position.set(x, y, 0);
-      return m;
-    }
-
-    function limb(pivotX, pivotY, w, base, over, mat, omat) {
-      const p = new THREE.Group();
-      p.position.set(pivotX, pivotY, 0);
-      p.add(
-        makePart(w, 12, 4, base[0], base[1], 0, 0, -6, mat),
-        makePart(w, 12, 4, over[0], over[1], 0.25, 0, -6, omat)
-      );
-      return p;
-    }
-
-    function makeCharacter(parent, tex, slim) {
-      const mat  = new THREE.MeshLambertMaterial({ map: tex });
-      const omat = new THREE.MeshLambertMaterial({ map: tex, alphaTest: 0.5, transparent: true });
-      const aw = slim ? 3 : 4;
-
-      // 胴体グループ：脚の上端（y = 12）を原点とし、高さ12（y = 12..24）、頭はその上（y = 24..32）
-      const body = new THREE.Group();
-      body.position.set(0, 12, 0);
-      parent.add(body);
-
-      body.add(
-        // 頭（8×8×8、中心 y = +16 → ワールド y = 28、上端 32、下端 24）
-        makePart(8, 8, 8, 0, 0, 0, 0, 16, mat),
-        makePart(8, 8, 8, 32, 0, 0.35, 0, 16, omat),
-        // 胴体（8×12×4、中心 y = +6 → ワールド y = 18、上端 24、下端 12）
-        makePart(8, 12, 4, 16, 16, 0, 0, 6, mat),
-        makePart(8, 12, 4, 16, 32, 0.25, 0, 6, omat)
-      );
-
-      // 腕（肩ピボット y = +12 → ワールド y = 24、下に12伸びて y = 12）
-      const rArm = limb(-(4 + aw / 2), 12, aw, [40, 16], [40, 32], mat, omat);
-      const lArm = limb( (4 + aw / 2), 12, aw, [32, 48], [48, 48], mat, omat);
-
-      // 脚（股関節ピボット y = 12、下に12伸びて y = 0）
-      const rLeg = limb(-2, 12, 4, [0, 16], [0, 32], mat, omat);
-      const lLeg = limb( 2, 12, 4, [16, 48], [0, 48], mat, omat);
-
-      body.add(rArm, lArm);
-      parent.add(rLeg, lLeg);
-
-      return { body, rArm, lArm, rLeg, lLeg };
-    }
 
     function ensureListRenderer() {
       if (rList) return true;
@@ -2052,13 +1903,12 @@
       rList.setClearColor(0x000000, 0);
 
       sList = new THREE.Scene();
-      // 全高32（y = 0..32）が余裕をもって収まる正射影カメラ
-      cList = new THREE.OrthographicCamera(-12, 12, 12, -12, 1, 300);
-      cList.position.set(0, MODEL_CENTER_Y + 100 * Math.sin(LIST_PITCH), 100 * Math.cos(LIST_PITCH));
-      cList.lookAt(0, MODEL_CENTER_Y, 0);
+      cList = new THREE.OrthographicCamera(-10, 10, 10, -10, 1, 300);
+      cList.position.set(0, 23 + 100 * Math.sin(LIST_PITCH), 100 * Math.cos(LIST_PITCH));
+      cList.lookAt(0, 23, 0);
 
-      sList.add(new THREE.AmbientLight(0xffffff, 0.88));
-      const dl = new THREE.DirectionalLight(0xffffff, 0.55);
+      sList.add(new THREE.AmbientLight(0xffffff, 0.85));
+      const dl = new THREE.DirectionalLight(0xffffff, 0.6);
       dl.position.set(1, 2, 3);
       sList.add(dl);
       return true;
@@ -2158,6 +2008,9 @@
 
     const rad = d => d * Math.PI / 180;
 
+    const MODEL_CENTER_Y = 16;
+    const ROT_SPEED = 0.01;
+
     function ensure3D() {
       if (r3) return true;
       wrap3 = document.getElementById("skin3d");
@@ -2170,12 +2023,11 @@
       wrap3.appendChild(r3.domElement);
 
       s3 = new THREE.Scene();
-      // 全高32ユニットに対して歪みの少ない画角（FOV 32°、距離 78）
-      c3 = new THREE.PerspectiveCamera(32, 1, 1, 1000);
-      c3.position.set(0, MODEL_CENTER_Y + 78 * Math.sin(MODAL_PITCH), 78 * Math.cos(MODAL_PITCH));
+      c3 = new THREE.PerspectiveCamera(35, 1, 1, 1000);
+      c3.position.set(0, MODEL_CENTER_Y + 62 * Math.sin(MODAL_PITCH), 62 * Math.cos(MODAL_PITCH));
       c3.lookAt(0, MODEL_CENTER_Y, 0);
-      s3.add(new THREE.AmbientLight(0xffffff, 0.88));
-      const dl = new THREE.DirectionalLight(0xffffff, 0.55);
+      s3.add(new THREE.AmbientLight(0xffffff, 0.85));
+      const dl = new THREE.DirectionalLight(0xffffff, 0.6);
       dl.position.set(1, 2, 3);
       s3.add(dl);
 
@@ -2185,7 +2037,6 @@
 
       let drag = false, lx = 0;
       wrap3.addEventListener("pointerdown", e => {
-        e.stopPropagation();
         drag = true; lx = e.clientX;
         wrap3.setPointerCapture(e.pointerId);
       });
@@ -2235,6 +2086,75 @@
         b.classList.toggle("text-white", on);
         b.classList.toggle("text-gray-300", !on);
       });
+    }
+
+    function rectsFor(u, v, w, h, d) {
+      const R = {
+        right:  { x: u,             y: v + d, w: d, h: h },
+        left:   { x: u + d + w,     y: v + d, w: d, h: h },
+        top:    { x: u + d,         y: v,     w: w, h: d },
+        bottom: { x: u + d + w,     y: v,     w: w, h: d },
+        front:  { x: u + d,         y: v + d, w: w, h: h },
+        back:   { x: u + 2 * d + w, y: v + d, w: w, h: h }
+      };
+      return [R.left, R.right, R.top, R.bottom, R.front, R.back];
+    }
+
+    function remapUV(geom, rects) {
+      const uv = geom.attributes.uv;
+      for (let f = 0; f < 6; f++) {
+        const r = rects[f];
+        for (let k = 0; k < 4; k++) {
+          const i = f * 4 + k;
+          const a = uv.getX(i), b = uv.getY(i);
+          uv.setXY(i, (r.x + a * r.w) / 64, 1 - (r.y + (1 - b) * r.h) / 64);
+        }
+      }
+      uv.needsUpdate = true;
+    }
+
+    function makePart(w, h, d, u, v, inflate, x, y, mat) {
+      const g = new THREE.BoxGeometry(w + inflate * 2, h + inflate * 2, d + inflate * 2);
+      remapUV(g, rectsFor(u, v, w, h, d));
+      const m = new THREE.Mesh(g, mat);
+      m.position.set(x, y, 0);
+      return m;
+    }
+
+    function limb(pivotX, pivotY, w, base, over, mat, omat) {
+      const p = new THREE.Group();
+      p.position.set(pivotX, pivotY, 0);
+      p.add(
+        makePart(w, 12, 4, base[0], base[1], 0, 0, -6, mat),
+        makePart(w, 12, 4, over[0], over[1], 0.25, 0, -6, omat)
+      );
+      return p;
+    }
+
+    function makeCharacter(parent, tex, slim) {
+      const mat  = new THREE.MeshLambertMaterial({ map: tex });
+      const omat = new THREE.MeshLambertMaterial({ map: tex, alphaTest: 0.5, transparent: true });
+      const aw = slim ? 3 : 4;
+
+      const body = new THREE.Group();
+      body.position.set(0, 12, 0);
+      parent.add(body);
+
+      body.add(
+        makePart(8, 8, 8, 0, 0, 0, 0, 16, mat),
+        makePart(8, 8, 8, 32, 0, 0.25, 0, 16, omat),
+        makePart(8, 12, 4, 16, 16, 0, 0, 6, mat),
+        makePart(8, 12, 4, 16, 32, 0.25, 0, 6, omat)
+      );
+
+      const rArm = limb(-(4 + aw / 2), 12, aw, [40, 16], [40, 32], mat, omat);
+      const lArm = limb( (4 + aw / 2), 12, aw, [32, 48], [48, 48], mat, omat);
+      const rLeg = limb(-2, 12, 4, [0, 16], [0, 32], mat, omat);
+      const lLeg = limb( 2, 12, 4, [16, 48], [0, 48], mat, omat);
+      body.add(rArm, lArm);
+      parent.add(rLeg, lLeg);
+
+      return { body, rArm, lArm, rLeg, lLeg };
     }
 
     function buildModel3D(tex, slim) {

@@ -142,6 +142,68 @@
     .tier-bronze { background: linear-gradient(135deg, #d97706, #b45309); color: #fff; box-shadow: 0 0 12px rgba(217, 119, 6, 0.5); }
     .tier-blue { background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: #fff; box-shadow: 0 0 12px rgba(59, 130, 246, 0.5); }
 
+
+    /* 競技アイコンを丸型にし、既存Tierカラーのラベルを直下に配置 */
+    .kit-tier-list {
+      display: flex;
+      align-items: flex-start;
+      justify-content: flex-end;
+      flex-wrap: nowrap;
+      gap: 7px;
+      min-width: 0;
+    }
+    .kit-tier-item {
+      display: inline-flex;
+      flex: 0 0 44px;
+      width: 44px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 4px;
+      text-decoration: none;
+    }
+    .kit-tier-icon {
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 9999px;
+      background: rgba(18, 9, 36, 0.95);
+      border: 2px solid rgba(139, 92, 246, 0.55);
+      box-shadow: 0 0 9px rgba(139, 92, 246, 0.16);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .kit-tier-item:hover .kit-tier-icon {
+      transform: translateY(-2px) scale(1.06);
+      box-shadow: 0 0 14px rgba(168, 85, 247, 0.38);
+    }
+    .kit-tier-icon img {
+      width: 21px;
+      height: 21px;
+      object-fit: contain;
+      display: block;
+    }
+    .kit-tier-icon.tier-gold { border-color: #f59e0b; box-shadow: 0 0 10px rgba(245, 158, 11, 0.35); }
+    .kit-tier-icon.tier-silver { border-color: #9ca3af; box-shadow: 0 0 10px rgba(156, 163, 175, 0.35); }
+    .kit-tier-icon.tier-bronze { border-color: #d97706; box-shadow: 0 0 10px rgba(217, 119, 6, 0.35); }
+    .kit-tier-icon.tier-blue { border-color: #3b82f6; box-shadow: 0 0 10px rgba(59, 130, 246, 0.35); }
+    .kit-tier-label {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 38px;
+      padding: 2px 4px;
+      border-radius: 5px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      line-height: 1.25;
+      font-weight: 800;
+      letter-spacing: 0.1px;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+    }
+
     .rank-banner-container {
       perspective: 800px;
       display: inline-block;
@@ -1417,19 +1479,27 @@
         let kitBadges = '';
         let subTierTextHtml = '';
 
-        if (activeKitFilter === 'OVERALL') {
-          for (const [kit, tier] of Object.entries(p.kits)) {
-            if (!tier) continue;
-            const colorClass = getTierColorClass(tier);
-            const imgTag = getKitImageTag(kit);
-            kitBadges += `<span class="tier-badge ${colorClass} mr-1 mb-1">${imgTag} ${kit}: ${tier}</span>`;
-          }
-        } else {
-          const tier = p.kits[activeKitFilter];
+        // OVERALLでは取得済みの競技をすべて表示し、個別Kitタブでは選択中の競技のみ表示。
+        const kitsToDisplay = activeKitFilter === 'OVERALL'
+          ? Object.entries(p.kits || {})
+          : [[activeKitFilter, p.kits ? p.kits[activeKitFilter] : '']];
+
+        const kitTierItems = [];
+        for (const [kit, tier] of kitsToDisplay) {
+          if (!tier) continue;
           const colorClass = getTierColorClass(tier);
-          const imgTag = getKitImageTag(activeKitFilter);
-          kitBadges = `<span class="tier-badge ${colorClass}">${imgTag} ${activeKitFilter}: ${tier}</span>`;
-          
+          const imgTag = getKitImageTag(kit);
+          kitTierItems.push(`
+            <div class="kit-tier-item" title="${kit}: ${tier}" aria-label="${kit}: ${tier}">
+              <div class="kit-tier-icon ${colorClass}">${imgTag}</div>
+              <span class="kit-tier-label ${colorClass}">${tier}</span>
+            </div>
+          `);
+        }
+        kitBadges = `<div class="kit-tier-list">${kitTierItems.join('')}</div>`;
+
+        if (activeKitFilter !== 'OVERALL') {
+          const tier = p.kits ? p.kits[activeKitFilter] : '';
           const fullTitle = formatTierFullTitle(tier);
           if (fullTitle) {
             subTierTextHtml = `<div class="text-[10px] text-brand-lightPurple font-mono whitespace-nowrap">${fullTitle}</div>`;
@@ -1455,7 +1525,7 @@
             ${subTierTextHtml}
           </td>
           <td class="p-3 text-center text-base">${p.country || ''}</td>
-          <td class="p-3 text-right overflow-x-auto max-w-[200px] sm:max-w-none">${kitBadges}</td>
+          <td class="p-3 text-right align-middle overflow-x-auto max-w-[200px] sm:max-w-none">${kitBadges}</td>
         `;
         tbody.appendChild(tr);
 

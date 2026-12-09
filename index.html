@@ -150,7 +150,9 @@
       justify-content: flex-end;
       flex-wrap: wrap;
       gap: 7px;
+      width: 100%;
       min-width: 0;
+      margin-left: auto;
     }
     .kit-tier-item {
       display: inline-flex;
@@ -203,36 +205,61 @@
       white-space: nowrap;
       box-shadow: 0 2px 6px rgba(0,0,0,0.3);
     }
+    /* Tier未取得の競技はMCTiers風の点線サークルで表示 */
+    .kit-tier-icon.kit-tier-unranked {
+      background: transparent;
+      border: 2px dashed rgba(156, 163, 175, 0.58);
+      box-shadow: none;
+    }
+    .kit-tier-label.kit-tier-label-unranked {
+      min-width: 34px;
+      padding: 2px 4px;
+      color: #9ca3af;
+      background: transparent;
+      border: 1px solid rgba(156, 163, 175, 0.24);
+      box-shadow: none;
+    }
 
 
-    /* スマートフォンでは競技Tierを複数行に折り返して全件表示 */
+
+    /* スマートフォンでも列同士が重ならないように幅を確保 */
     @media (max-width: 640px) {
       .tier-ranking-table {
-        min-width: 540px;
+        width: 710px;
+        min-width: 710px;
         table-layout: fixed;
       }
+      /* ランクバナー（130px）がプレイヤー欄へはみ出さない幅 */
       .tier-ranking-table th:nth-child(1),
-      .tier-ranking-table td:nth-child(1) { width: 82px; }
+      .tier-ranking-table td:nth-child(1) { width: 145px; }
       .tier-ranking-table th:nth-child(2),
-      .tier-ranking-table td:nth-child(2) { width: 118px; }
+      .tier-ranking-table td:nth-child(2) { width: 145px; }
       .tier-ranking-table th:nth-child(3),
-      .tier-ranking-table td:nth-child(3) { width: 58px; }
+      .tier-ranking-table td:nth-child(3) { width: 60px; }
       .tier-ranking-table th:nth-child(4),
-      .tier-ranking-table td:nth-child(4) { width: 282px; }
+      .tier-ranking-table td:nth-child(4) { width: 360px; }
+
       .kit-tier-cell {
+        box-sizing: border-box;
         white-space: normal;
         overflow: visible;
+        padding-left: 8px;
+        padding-right: 12px;
       }
       .kit-tier-list {
-        justify-content: flex-start;
+        box-sizing: border-box;
+        display: flex;
+        justify-content: flex-end;
+        align-items: flex-start;
         flex-wrap: wrap;
         gap: 6px 5px;
         width: 100%;
-        max-width: 270px;
+        max-width: none;
+        margin-left: auto;
       }
       .kit-tier-item {
-        flex: 0 0 38px;
-        width: 38px;
+        flex: 0 0 36px;
+        width: 36px;
         gap: 3px;
       }
       .kit-tier-icon {
@@ -1526,22 +1553,32 @@
         let kitBadges = '';
         let subTierTextHtml = '';
 
-        // OVERALLでは取得済みの競技をすべて表示し、個別Kitタブでは選択中の競技のみ表示。
+        // OVERALLでは全競技を固定順で表示し、未取得競技は点線の空丸にする。
+        // 個別Kitタブでは選択中の競技だけを表示する。
+        const allKitOrder = ['SWORD', 'AXE', 'MACE', 'SPEAR', 'VANILLA', 'SHIELD', 'POT', 'CART', 'UHC'];
         const kitsToDisplay = activeKitFilter === 'OVERALL'
-          ? Object.entries(p.kits || {})
+          ? allKitOrder.map(kit => [kit, p.kits && p.kits[kit] ? p.kits[kit] : ''])
           : [[activeKitFilter, p.kits ? p.kits[activeKitFilter] : '']];
 
         const kitTierItems = [];
         for (const [kit, tier] of kitsToDisplay) {
-          if (!tier) continue;
-          const colorClass = getTierColorClass(tier);
-          const imgTag = getKitImageTag(kit);
-          kitTierItems.push(`
-            <div class="kit-tier-item" title="${kit}: ${tier}" aria-label="${kit}: ${tier}">
-              <div class="kit-tier-icon ${colorClass}">${imgTag}</div>
-              <span class="kit-tier-label ${colorClass}">${tier}</span>
-            </div>
-          `);
+          if (tier) {
+            const colorClass = getTierColorClass(tier);
+            const imgTag = getKitImageTag(kit);
+            kitTierItems.push(`
+              <div class="kit-tier-item" title="${kit}: ${tier}" aria-label="${kit}: ${tier}">
+                <div class="kit-tier-icon ${colorClass}">${imgTag}</div>
+                <span class="kit-tier-label ${colorClass}">${tier}</span>
+              </div>
+            `);
+          } else {
+            kitTierItems.push(`
+              <div class="kit-tier-item kit-tier-item-unranked" title="${kit}: No Tier" aria-label="${kit}: No Tier">
+                <div class="kit-tier-icon kit-tier-unranked" aria-hidden="true"></div>
+                <span class="kit-tier-label kit-tier-label-unranked">-</span>
+              </div>
+            `);
+          }
         }
         kitBadges = `<div class="kit-tier-list">${kitTierItems.join('')}</div>`;
 

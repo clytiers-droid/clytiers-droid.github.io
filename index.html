@@ -148,7 +148,7 @@
       display: flex;
       align-items: flex-start;
       justify-content: flex-end;
-      flex-wrap: nowrap;
+      flex-wrap: wrap;
       gap: 7px;
       min-width: 0;
     }
@@ -202,6 +202,53 @@
       letter-spacing: 0.1px;
       white-space: nowrap;
       box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+    }
+
+
+    /* スマートフォンでは競技Tierを複数行に折り返して全件表示 */
+    @media (max-width: 640px) {
+      .tier-ranking-table {
+        min-width: 540px;
+        table-layout: fixed;
+      }
+      .tier-ranking-table th:nth-child(1),
+      .tier-ranking-table td:nth-child(1) { width: 82px; }
+      .tier-ranking-table th:nth-child(2),
+      .tier-ranking-table td:nth-child(2) { width: 118px; }
+      .tier-ranking-table th:nth-child(3),
+      .tier-ranking-table td:nth-child(3) { width: 58px; }
+      .tier-ranking-table th:nth-child(4),
+      .tier-ranking-table td:nth-child(4) { width: 282px; }
+      .kit-tier-cell {
+        white-space: normal;
+        overflow: visible;
+      }
+      .kit-tier-list {
+        justify-content: flex-start;
+        flex-wrap: wrap;
+        gap: 6px 5px;
+        width: 100%;
+        max-width: 270px;
+      }
+      .kit-tier-item {
+        flex: 0 0 38px;
+        width: 38px;
+        gap: 3px;
+      }
+      .kit-tier-icon {
+        width: 29px;
+        height: 29px;
+      }
+      .kit-tier-icon img {
+        width: 18px;
+        height: 18px;
+      }
+      .kit-tier-label {
+        min-width: 34px;
+        padding: 2px 3px;
+        font-size: 8px;
+        letter-spacing: 0;
+      }
     }
 
     .rank-banner-container {
@@ -526,7 +573,7 @@
             <i class="fa-solid fa-trophy"></i> <span data-i18n="kit_overall">OVERALL</span>
           </button>
           <button onclick="filterKit('SWORD')" class="kit-tab bg-brand-card hover:bg-brand-border text-gray-300 px-4 py-2 rounded-lg font-orbitron text-xs font-bold whitespace-nowrap flex items-center gap-1.5 border border-brand-border" data-kit="SWORD">
-            <img src="./IMG_8234.png" alt="Sword" class="w-4 h-4 object-contain"> SWORD
+            <img src="./IMG_8872_png" alt="Sword" class="w-4 h-4 object-contain"> SWORD
           </button>
           <button onclick="filterKit('AXE')" class="kit-tab bg-brand-card hover:bg-brand-border text-gray-300 px-4 py-2 rounded-lg font-orbitron text-xs font-bold whitespace-nowrap flex items-center gap-1.5 border border-brand-border" data-kit="AXE">
             <img src="./IMG_8246.png" alt="Axe" class="w-4 h-4 object-contain"> AXE
@@ -576,7 +623,7 @@
 
       <!-- Tiers Table -->
       <div id="table-container" class="overflow-x-auto rounded-xl border border-brand-border bg-brand-card">
-        <table class="w-full text-left border-collapse min-w-[650px]">
+        <table class="tier-ranking-table w-full text-left border-collapse min-w-[650px]">
           <thead>
             <tr class="border-b border-brand-border bg-brand-dark/50 text-[11px] font-orbitron text-gray-400 uppercase">
               <th class="p-3 text-center w-36" data-i18n="th_rank">RANK</th>
@@ -1120,7 +1167,7 @@
       const map = {
         VANILLA: 'IMG_8232.png',
         SPEAR: 'IMG_8233.png',
-        SWORD: 'IMG_8234.png',
+        SWORD: 'IMG_8872_png',
         MACE: 'IMG_8236.png',
         SHIELD: 'IMG_8237.png',
         UHC: 'IMG_8238.png',
@@ -1525,7 +1572,7 @@
             ${subTierTextHtml}
           </td>
           <td class="p-3 text-center text-base">${p.country || ''}</td>
-          <td class="p-3 text-right align-middle overflow-x-auto max-w-[200px] sm:max-w-none">${kitBadges}</td>
+          <td class="kit-tier-cell p-3 text-right align-middle">${kitBadges}</td>
         `;
         tbody.appendChild(tr);
 

@@ -2288,14 +2288,36 @@
       c3.updateProjectionMatrix();
     }
 
+    // AUTO専用モーション制御
+    // 待機は使用せず、歩行・構え・攻撃を連続した流れで再生する。
+    let autoActionStartedAt = 0;
+    let autoWalkPhase = 0;
+    let autoSpinSpeed = 0.42; // rad/sec：AUTO中の連続回転速度
+
     function chooseAutoPose(now) {
-      const choices = ['idle', 'walk', 'guard', 'idle', 'walk', 'swing'];
+      const previous = autoBasePose;
+      const choices = previous === 'walk'
+        ? ['guard', 'swing', 'walk']
+        : previous === 'guard'
+          ? ['walk', 'swing']
+          : ['walk', 'guard'];
+
+      // AUTOではidleを絶対に選ばない。
       let next = choices[Math.floor(Math.random() * choices.length)];
-      if (next === autoBasePose && next !== 'idle') next = 'idle';
+      if (next === previous && next !== 'walk') next = 'walk';
+
       autoBasePose = next;
+      activePoseName = 'auto';
       pose3 = POSES[next];
-      autoNextChangeAt = now + (next === 'swing' ? 0.95 : 2.0 + Math.random() * 2.2);
-      if (Math.random() < 0.58) autoYawTarget += (Math.random() - 0.5) * 1.15;
+      autoActionStartedAt = now;
+
+      const duration = next === 'walk'
+        ? 2.8 + Math.random() * 2.0
+        : next === 'guard'
+          ? 1.0 + Math.random() * 0.65
+          : 0.72 + Math.random() * 0.18;
+
+      autoNextChangeAt = now + duration;
     }
 
     function loop3(timestamp = 0) {
@@ -2307,6 +2329,7 @@
       last3Frame = timestamp;
 
       if (autoMode && now >= autoNextChangeAt) chooseAutoPose(now);
+
       if (!autoMode && activePoseName === 'swing' && poseReturnAt && now >= poseReturnAt) {
         activePoseName = 'idle';
         pose3 = POSES.idle;
@@ -2314,38 +2337,91 @@
         updatePoseButtons('idle');
       }
 
-      if (parts3.rArm && pose3) {
-        const smooth = 1 - Math.exp(-9.5 * dt);
-        const walking = autoMode ? autoBasePose === 'walk' : activePoseName === 'walk';
-        const idleMotion = autoMode ? autoBasePose === 'idle' : activePoseName === 'idle';
-        const wave = Math.sin(now * (walking ? 5.2 : 1.7));
-        const wave2 = Math.sin(now * 2.3 + 0.8);
+      if (parts3.rArm && pose3 && body3) {
+        const smooth = 1 - Math.exp(-11 * dt);
+        const phase = now * 2 * Math.PI * 1.72;
+        const wave = Math.sin(phase);
+        const waveCos = Math.cos(phase);
 
-        const targets = {
-          rArm: { x: pose3.rArm.x + (walking ? wave * 7 : idleMotion ? Math.sin(now * 1.25) * 1.8 : wave * 1.1), z: pose3.rArm.z + (idleMotion ? wave2 * 1.2 : 0) },
-          lArm: { x: pose3.lArm.x - (walking ? wave * 7 : idleMotion ? Math.sin(now * 1.25 + 0.7) * 1.8 : wave * 1.1), z: pose3.lArm.z - (idleMotion ? wave2 * 1.2 : 0) },
-          rLeg: { x: pose3.rLeg.x + (walking ? -wave * 24 : 0), z: pose3.rLeg.z },
-          lLeg: { x: pose3.lLeg.x + (walking ? wave * 24 : 0), z: pose3.lLeg.z }
-        };
+        if (autoMode) {
+          const actionTime = now - autoActionStartedAt;
+          const walking = autoBasePose === 'walk';
+          const guarding = autoBasePose === 'guard';
+          const attacking = autoBasePose === 'swing';
 
-        for (const key of ["rArm", "lArm", "rLeg", "lLeg"]) {
-          const part = parts3[key], target = targets[key];
-          part.rotation.x += (rad(target.x) - part.rotation.x) * smooth;
-          part.rotation.z += (rad(target.z) - part.rotation.z) * smooth;
-        }
+          // AUTO歩行：腕と脚は左右逆位相。固定角度を足さず自然な振り幅にする。
+          const walkWeight = walking ? 1 : 0;
+          const guardWeight = guarding ? 1 : 0;
+          const attackProgress = attacking ? Math.min(actionTime / 0.16, 1) : 0;
+          const attackReturn = attacking ? Math.max(0, 1 - Math.max(0, actionTime - 0.22) / 0.48) : 0;
+          const attackWeight = Math.max(attackProgress, attackReturn);
 
-        const breathing = Math.sin(now * 2.0) * (idleMotion ? 0.018 : 0.006);
-        const bodyTargetX = rad(pose3.body) + breathing + (walking ? Math.sin(now * 10.4) * 0.025 : 0);
-        const bodyTargetY = walking ? Math.sin(now * 5.2) * 0.035 : Math.sin(now * 1.15) * (autoMode ? 0.018 : 0.008);
-        body3.rotation.x += (bodyTargetX - body3.rotation.x) * smooth;
-        body3.rotation.y += (bodyTargetY - body3.rotation.y) * smooth;
+          const armSwing = wave * 22 * walkWeight;
+          const legSwing = wave * 27 * walkWeight;
 
-        if (autoMode && root3) {
-          let yawDelta = autoYawTarget - root3.rotation.y;
-          yawDelta = Math.atan2(Math.sin(yawDelta), Math.cos(yawDelta));
-          root3.rotation.y += yawDelta * (1 - Math.exp(-2.0 * dt));
+          const targets = {
+            rArm: {
+              x: armSwing + (-58 * guardWeight) + (-118 * attackWeight),
+              z: (4 * guardWeight) + (9 * attackWeight)
+            },
+            lArm: {
+              x: -armSwing + (-48 * guardWeight) + (-38 * attackWeight),
+              z: (-4 * guardWeight) + (-8 * attackWeight)
+            },
+            rLeg: { x: -legSwing + (-7 * guardWeight), z: 0 },
+            lLeg: { x: legSwing + (7 * guardWeight), z: 0 }
+          };
+
+          for (const key of ["rArm", "lArm", "rLeg", "lLeg"]) {
+            const part = parts3[key];
+            const target = targets[key];
+            part.rotation.x += (rad(target.x) - part.rotation.x) * smooth;
+            part.rotation.z += (rad(target.z) - part.rotation.z) * smooth;
+          }
+
+          // 歩行時の重心移動・上下動・軽い左右のひねり。
+          const walkBob = walking ? Math.abs(Math.sin(phase * 2)) * 0.34 : 0;
+          const guardBreath = guarding ? Math.sin(now * 2.4) * 0.035 : 0;
+          const attackLean = attacking ? -Math.sin(Math.min(actionTime / 0.7, 1) * Math.PI) * 0.10 : 0;
+          const bodyYTarget = 12 + walkBob + guardBreath;
+          const bodyXTarget = rad(6 * guardWeight + 9 * attackWeight) + attackLean;
+          const bodyZTarget = walking ? Math.sin(phase) * 0.035 : Math.sin(now * 1.8) * 0.012;
+
+          body3.position.y += (bodyYTarget - body3.position.y) * smooth;
+          body3.rotation.x += (bodyXTarget - body3.rotation.x) * smooth;
+          body3.rotation.z += (bodyZTarget - body3.rotation.z) * smooth;
+
+          // AUTO中は停止せず一定速度で連続回転。
+          root3.rotation.y += autoSpinSpeed * dt;
+
+        } else {
+          const walking = activePoseName === 'walk';
+          const idleMotion = activePoseName === 'idle';
+          const wave = Math.sin(now * (walking ? 5.2 : 1.7));
+          const wave2 = Math.sin(now * 2.3 + 0.8);
+
+          const targets = {
+            rArm: { x: pose3.rArm.x + (walking ? wave * 7 : idleMotion ? Math.sin(now * 1.25) * 1.8 : wave * 1.1), z: pose3.rArm.z + (idleMotion ? wave2 * 1.2 : 0) },
+            lArm: { x: pose3.lArm.x - (walking ? wave * 7 : idleMotion ? Math.sin(now * 1.25 + 0.7) * 1.8 : wave * 1.1), z: pose3.lArm.z - (idleMotion ? wave2 * 1.2 : 0) },
+            rLeg: { x: pose3.rLeg.x + (walking ? -wave * 24 : 0), z: pose3.rLeg.z },
+            lLeg: { x: pose3.lLeg.x + (walking ? wave * 24 : 0), z: pose3.lLeg.z }
+          };
+
+          for (const key of ["rArm", "lArm", "rLeg", "lLeg"]) {
+            const part = parts3[key], target = targets[key];
+            part.rotation.x += (rad(target.x) - part.rotation.x) * smooth;
+            part.rotation.z += (rad(target.z) - part.rotation.z) * smooth;
+          }
+
+          const breathing = Math.sin(now * 2.0) * (idleMotion ? 0.018 : 0.006);
+          const bodyTargetX = rad(pose3.body) + breathing + (walking ? Math.sin(now * 10.4) * 0.025 : 0);
+          const bodyTargetY = walking ? Math.sin(now * 5.2) * 0.035 : Math.sin(now * 1.15) * 0.008;
+          body3.rotation.x += (bodyTargetX - body3.rotation.x) * smooth;
+          body3.rotation.y += (bodyTargetY - body3.rotation.y) * smooth;
+          body3.position.y += (12 - body3.position.y) * smooth;
         }
       }
+
       r3.render(s3, c3);
     }
 
@@ -2363,11 +2439,18 @@
       if (name === 'auto') {
         autoMode = true;
         activePoseName = 'auto';
-        autoBasePose = 'idle';
-        pose3 = POSES.idle;
-        autoNextChangeAt = performance.now() / 1000 + 1.0;
+        autoBasePose = 'walk';
+        pose3 = POSES.walk;
+        const now = performance.now() / 1000;
+        autoActionStartedAt = now;
+        autoWalkPhase = 0;
+        autoNextChangeAt = now + 3.2;
         autoYawTarget = root3 ? root3.rotation.y : LIST_YAW;
         poseReturnAt = 0;
+        if (body3) {
+          body3.position.y = 12;
+          body3.rotation.set(0, 0, 0);
+        }
         updatePoseButtons('auto');
         return;
       }
@@ -2535,7 +2618,7 @@
       tex.needsUpdate = true;
 
       buildModel3D(tex, slim);
-      if (reset) { root3.rotation.set(0, LIST_YAW, 0); autoYawTarget = LIST_YAW; autoMode = false; activePoseName = "idle"; last3Frame = 0; }
+      if (reset) { root3.rotation.set(0, LIST_YAW, 0); autoYawTarget = LIST_YAW; autoMode = false; autoBasePose = "walk"; activePoseName = "idle"; last3Frame = 0; if (body3) { body3.position.y = 12; body3.rotation.set(0,0,0); } }
 
       img.classList.add("hidden");
       box.classList.remove("hidden");

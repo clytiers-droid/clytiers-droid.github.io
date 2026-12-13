@@ -368,6 +368,49 @@
 
     /* 3Dスキン表示 */
     #skin3d canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+    #player-modal > .player-modal-panel { max-width:760px; max-height:92vh; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:rgba(168,85,247,.65) rgba(18,9,36,.5); }
+    #modal-name { white-space:normal; overflow-wrap:anywhere; word-break:break-word; line-height:1.2; max-width:100%; }
+    .modal-profile-header { display:grid; grid-template-columns:116px minmax(0,1fr); align-items:center; gap:18px; }
+    .modal-profile-info { min-width:0; }
+    .modal-overall-banner { display:grid; grid-template-columns:82px minmax(0,1fr) auto; align-items:center; gap:14px; min-height:82px; padding:8px 18px 8px 8px; margin:0 0 16px; overflow:hidden; border:2px solid rgba(139,92,246,.55); border-radius:22px; background:linear-gradient(110deg,rgba(31,24,52,.98),rgba(19,25,39,.98)); box-shadow:0 8px 28px rgba(0,0,0,.28),inset 0 0 22px rgba(139,92,246,.08); }
+    .modal-overall-rank { position:relative; display:flex; align-items:center; justify-content:center; height:64px; border-radius:14px 5px 14px 5px; font:900 28px 'Orbitron',sans-serif; color:white; text-shadow:2px 3px 5px rgba(0,0,0,.55); overflow:hidden; }
+    .modal-overall-title { min-width:0; display:flex; align-items:center; gap:12px; color:#fff; font:900 clamp(18px,3.6vw,34px) 'Orbitron',sans-serif; letter-spacing:.025em; text-shadow:0 0 18px rgba(168,85,247,.28); }
+    .modal-overall-title i { color:#fbbf24; font-size:clamp(24px,4vw,38px); }
+    .modal-overall-points { color:#a5b4cc; font:700 clamp(17px,3vw,28px) 'JetBrains Mono',monospace; text-align:right; white-space:nowrap; }
+    .modal-overall-points small { display:block; margin-top:1px; font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:#8795ad; }
+    .modal-kits-grid { display:flex; align-items:flex-start; justify-content:flex-start; flex-wrap:wrap; gap:12px 10px; width:100%; max-height:260px; overflow-y:auto; padding:4px 3px 10px; scrollbar-width:thin; scrollbar-color:rgba(168,85,247,.6) rgba(18,9,36,.45); }
+    .modal-kit-item { flex:0 0 76px; width:76px; min-width:0; display:flex; flex-direction:column; align-items:center; gap:5px; padding:8px 4px; border:1px solid rgba(139,92,246,.28); border-radius:13px; background:linear-gradient(160deg,rgba(35,22,58,.9),rgba(12,8,25,.9)); transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease; }
+    .modal-kit-item:hover { transform:translateY(-3px); border-color:rgba(192,132,252,.75); box-shadow:0 7px 18px rgba(139,92,246,.16); }
+    .modal-kit-icon { width:42px; height:42px; display:flex; align-items:center; justify-content:center; border-radius:50%; background:rgba(7,3,13,.85); border:2px solid rgba(139,92,246,.55); box-shadow:0 0 12px rgba(139,92,246,.12); }
+    .modal-kit-icon img { width:25px; height:25px; object-fit:contain; }
+    .modal-kit-icon.tier-gold { border-color:#f59e0b; box-shadow:0 0 12px rgba(245,158,11,.4); }
+    .modal-kit-icon.tier-silver { border-color:#9ca3af; box-shadow:0 0 12px rgba(156,163,175,.35); }
+    .modal-kit-icon.tier-bronze { border-color:#d97706; box-shadow:0 0 12px rgba(217,119,6,.35); }
+    .modal-kit-icon.tier-blue { border-color:#3b82f6; box-shadow:0 0 12px rgba(59,130,246,.35); }
+    .modal-kit-name { max-width:100%; color:#cbd5e1; font:700 9px 'Orbitron',sans-serif; text-align:center; overflow-wrap:anywhere; }
+    .modal-kit-tier { min-width:42px; padding:2px 6px; border-radius:5px; font:800 10px 'JetBrains Mono',monospace; text-align:center; white-space:nowrap; }
+    .modal-kit-points { color:#a78bfa; font:700 9px 'JetBrains Mono',monospace; white-space:nowrap; }
+    .pose-btn.is-active { background:linear-gradient(135deg,#8b5cf6,#6d28d9); border-color:rgba(216,180,254,.8); color:#fff; box-shadow:0 0 13px rgba(139,92,246,.32); }
+    @media(max-width:520px) {
+      #player-modal { padding:8px; }
+      #player-modal > .player-modal-panel { max-height:94vh; padding:14px; border-radius:17px; }
+      .modal-profile-header { grid-template-columns:88px minmax(0,1fr); gap:11px; padding:30px 10px 12px; }
+      .modal-profile-skin { width:84px!important; height:126px!important; }
+      #modal-name { font-size:clamp(15px,4.5vw,21px); }
+      .modal-overall-banner { grid-template-columns:60px minmax(0,1fr) auto; gap:8px; min-height:66px; padding:6px 9px 6px 6px; border-radius:15px; }
+      .modal-overall-rank { height:52px; font-size:21px; }
+      .modal-overall-title { gap:7px; letter-spacing:0; }
+      .modal-overall-title i { font-size:22px; }
+      .modal-overall-points { font-size:16px; }
+      .modal-overall-points small { font-size:8px; }
+      .modal-kit-item { flex-basis:68px; width:68px; }
+      .modal-kit-icon { width:38px; height:38px; }
+      .modal-kit-icon img { width:22px; height:22px; }
+      #pose-buttons .flex { flex-wrap:wrap; }
+      .pose-btn { min-width:calc(20% - 6px); }
+    }
+    @media(prefers-reduced-motion:reduce) { .modal-kit-item,.pose-btn { transition:none!important; } .rank-shining:after { animation:none!important; } }
+
 
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #07030d; }
@@ -669,29 +712,28 @@
 
   <!-- Player Tier Detail Modal -->
   <div id="player-modal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-50 hidden flex items-center justify-center p-4" onclick="handleModalBgClick(event)">
-    <div class="bg-brand-card border-2 border-brand-purple/60 rounded-2xl max-w-md w-full p-5 sm:p-6 relative glow-box overflow-hidden shadow-2xl">
+    <div class="player-modal-panel bg-brand-card border-2 border-brand-purple/60 rounded-2xl w-full p-5 sm:p-6 relative glow-box shadow-2xl">
       <button onclick="closeModal()" class="absolute top-4 right-4 text-gray-400 hover:text-white text-xl z-20 w-8 h-8 rounded-full bg-brand-dark/80 flex items-center justify-center border border-brand-border">
         <i class="fa-solid fa-xmark"></i>
       </button>
 
       <!-- Profile Header -->
-      <div class="skin-showcase-bg rounded-xl p-4 sm:p-5 mb-4 border border-brand-border flex items-center gap-4 sm:gap-6 relative">
+      <div class="skin-showcase-bg modal-profile-header rounded-xl p-4 sm:p-5 mb-4 border border-brand-border relative">
         <div data-i18n="modal_header_tag" class="absolute top-2 left-3 text-[9px] font-orbitron text-brand-lightPurple tracking-widest uppercase opacity-70">
           // PLAYER TIER DETAIL
         </div>
         <div class="relative group mt-2 shrink-0">
           <div class="absolute -inset-1 bg-gradient-to-r from-purple-600 to-pink-600 rounded-xl blur opacity-40 group-hover:opacity-75 transition duration-300"></div>
-          <div class="relative w-24 h-36 sm:w-28 sm:h-40 bg-brand-dark/90 rounded-xl border border-brand-purple/50 flex items-center justify-center p-2 overflow-hidden">
+          <div class="modal-profile-skin relative w-24 h-36 sm:w-28 sm:h-40 bg-brand-dark/90 rounded-xl border border-brand-purple/50 flex items-center justify-center p-2 overflow-hidden">
             <!-- 3Dスキン表示（スキンを取得できたとき） -->
             <div id="skin3d" class="hidden w-full h-full"></div>
             <!-- 2D表示（統合版でskin未登録のとき・3D失敗時のフォールバック） -->
             <img id="modal-fullbody" src="" alt="Skin" onerror="handleModalSkinError(this)" class="h-full object-contain object-bottom filter drop-shadow-[0_0_10px_rgba(168,85,247,0.7)]">
           </div>
         </div>
-        <div class="text-left z-10 overflow-hidden mt-2">
-          <h3 id="modal-name" class="text-xl sm:text-2xl font-black font-orbitron text-white tracking-wide mb-1 truncate glow-text"></h3>
-          <div class="text-xs font-mono text-brand-lightPurple font-bold mb-2" id="modal-total-score">Total: 0 pts</div>
-          <div class="inline-flex items-center gap-2 bg-brand-dark/80 px-2.5 py-1 rounded-lg border border-brand-border">
+        <div class="modal-profile-info text-left z-10 mt-2">
+          <h3 id="modal-name" class="text-xl sm:text-2xl font-black font-orbitron text-white tracking-wide mb-2 glow-text"></h3>
+          <div class="inline-flex flex-wrap items-center gap-2 bg-brand-dark/80 px-2.5 py-1 rounded-lg border border-brand-border max-w-full">
             <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
             <span class="text-[10px] sm:text-[11px] font-mono text-gray-300" id="modal-edition-badge">Verified Player</span>
           </div>
@@ -710,6 +752,12 @@
         </div>
       </div>
 
+      <div id="modal-overall-banner" class="modal-overall-banner">
+        <div class="modal-overall-rank rank-normal-box">—</div>
+        <div class="modal-overall-title"><i class="fa-solid fa-trophy"></i><span>OVERALL</span></div>
+        <div class="modal-overall-points">0<small>POINTS</small></div>
+      </div>
+
       <!-- ポーズ切り替え（3D表示のときだけ表示） -->
       <div id="pose-buttons" class="hidden mb-3">
         <div class="flex gap-1.5">
@@ -717,13 +765,14 @@
           <button class="pose-btn flex-1 text-[11px] font-orbitron py-1.5 rounded bg-brand-dark border border-brand-border text-gray-300" data-pose="guard" data-i18n="pose_guard" onclick="setPose('guard')">構え</button>
           <button class="pose-btn flex-1 text-[11px] font-orbitron py-1.5 rounded bg-brand-dark border border-brand-border text-gray-300" data-pose="walk" data-i18n="pose_walk" onclick="setPose('walk')">歩行</button>
           <button class="pose-btn flex-1 text-[11px] font-orbitron py-1.5 rounded bg-brand-dark border border-brand-border text-gray-300" data-pose="swing" data-i18n="pose_swing" onclick="setPose('swing')">攻撃</button>
+          <button class="pose-btn flex-1 text-[11px] font-orbitron py-1.5 rounded bg-brand-dark border border-brand-border text-gray-300" data-pose="auto" data-i18n="pose_auto" onclick="setPose('auto')">AUTO</button>
         </div>
       </div>
 
       <h4 class="text-xs font-bold font-orbitron text-gray-300 mb-2 uppercase flex items-center gap-2 mt-2">
         <i class="fa-solid fa-layer-group text-brand-purple"></i> <span data-i18n="modal_kits_title">Kit Tier Breakdown & Points</span>
       </h4>
-      <div id="modal-kits" class="grid grid-cols-1 gap-2 text-xs max-h-44 overflow-y-auto pr-1">
+      <div id="modal-kits" class="modal-kits-grid">
         <!-- Dynamic -->
       </div>
     </div>
@@ -773,7 +822,7 @@
         no_players: "プレイヤーが見つかりません。",
         bedrock_tag: "[Bedrock]",
         modal_header_tag: "// PLAYER TIER DETAIL",
-        edition_java: "Java Edition Player (UUID)",
+        edition_java: "Java Edition",
         edition_bedrock: "Bedrock Edition Player",
         copy_code: "コードをコピー",
         copy_raw: "元データコピー",
@@ -783,6 +832,7 @@
         pose_guard: "構え",
         pose_walk: "歩行",
         pose_swing: "攻撃",
+        pose_auto: "AUTO",
         modal_kits_title: "Kit Tier Breakdown & Points",
         skin_load_failed: "登録スキンを読み込めませんでした：",
         skin_unknown_error: "不明なエラー",
@@ -821,7 +871,7 @@
         no_players: "No players found.",
         bedrock_tag: "[Bedrock]",
         modal_header_tag: "// PLAYER TIER DETAIL",
-        edition_java: "Java Edition Player (UUID)",
+        edition_java: "Java Edition",
         edition_bedrock: "Bedrock Edition Player",
         copy_code: "Copy Code",
         copy_raw: "Copy Raw",
@@ -831,6 +881,7 @@
         pose_guard: "Guard",
         pose_walk: "Walk",
         pose_swing: "Attack",
+        pose_auto: "AUTO",
         modal_kits_title: "Kit Tier Breakdown & Points",
         skin_load_failed: "Failed to load custom skin: ",
         skin_unknown_error: "Unknown error",
@@ -1619,34 +1670,48 @@
 
     function openModal(player, updateHash = true) {
       window.currentModalPlayer = player;
-      if (updateHash) {
-        window.location.hash = buildHash('tier', player.name);
-      }
+      if (updateHash) window.location.hash = buildHash('tier', player.name);
 
-      document.getElementById('modal-name').innerText = player.name;
+      document.getElementById('modal-name').textContent = player.name || '';
       document.getElementById('modal-edition-badge').innerText = player.isUuid ? t('edition_java') : t('edition_bedrock');
-      
+
       const totalScore = calculatePlayerOverallScore(player);
-      document.getElementById('modal-total-score').innerText = `Total Score: ${totalScore} pts`;
+      const overallSorted = [...playersData].sort((a, b) =>
+        calculatePlayerOverallScore(b) - calculatePlayerOverallScore(a)
+      );
+      const playerRankIndex = overallSorted.findIndex(p => p.rawId === player.rawId && p.name === player.name);
+      const overallRank = playerRankIndex >= 0 ? playerRankIndex + 1 : null;
+
+      let rankClass = 'rank-normal-box';
+      let shiningClass = '';
+      if (overallRank === 1) { rankClass = 'rank-1-box'; shiningClass = 'rank-shining'; }
+      else if (overallRank === 2) { rankClass = 'rank-2-box'; shiningClass = 'rank-shining'; }
+      else if (overallRank === 3) { rankClass = 'rank-3-box'; shiningClass = 'rank-shining'; }
+
+      document.getElementById('modal-overall-banner').innerHTML = `
+        <div class="modal-overall-rank ${rankClass} ${shiningClass}">${overallRank ? `${overallRank}.` : '—'}</div>
+        <div class="modal-overall-title"><i class="fa-solid fa-trophy"></i><span>OVERALL</span></div>
+        <div class="modal-overall-points">${totalScore}<small>POINTS</small></div>
+      `;
 
       const kitsContainer = document.getElementById('modal-kits');
       kitsContainer.innerHTML = '';
-      if (player.kits) {
-        for (const [kit, tier] of Object.entries(player.kits)) {
-          if (!tier) continue;
-          const colorClass = getTierColorClass(tier);
-          const imgTag = getKitImageTag(kit);
-          const kitScore = getTierScoreValue(tier);
-          kitsContainer.innerHTML += `
-            <div class="bg-brand-dark p-2.5 rounded-lg border border-brand-border flex justify-between items-center">
-              <span class="text-gray-300 font-orbitron text-xs flex items-center gap-1.5">${imgTag} ${kit}</span>
-              <div class="flex items-center gap-3">
-                <span class="text-[11px] font-mono text-brand-lightPurple font-bold">+${kitScore} pts</span>
-                <span class="tier-badge ${colorClass}">${tier}</span>
-              </div>
-            </div>
-          `;
-        }
+      const kitOrder = ['SWORD', 'AXE', 'MACE', 'SPEAR', 'VANILLA', 'SHIELD', 'POT', 'CART', 'UHC'];
+      const acquiredKits = kitOrder.filter(kit => player.kits && player.kits[kit]);
+      for (const kit of acquiredKits) {
+        const tier = player.kits[kit];
+        const colorClass = getTierColorClass(tier);
+        const imgTag = getKitImageTag(kit);
+        const kitScore = getTierScoreValue(tier);
+        const item = document.createElement('div');
+        item.className = 'modal-kit-item';
+        item.innerHTML = `
+          <div class="modal-kit-icon ${colorClass}">${imgTag}</div>
+          <div class="modal-kit-name">${kit}</div>
+          <div class="modal-kit-tier ${colorClass}">${tier}</div>
+          <div class="modal-kit-points">+${kitScore} pts</div>
+        `;
+        kitsContainer.appendChild(item);
       }
 
       document.getElementById('player-modal').classList.remove('hidden');
@@ -2150,16 +2215,22 @@
     }
 
     const POSES = {
-      idle:  { rArm:{x:0,    z:0},  lArm:{x:0,    z:0},  rLeg:{x:0,   z:0}, lLeg:{x:0,  z:0}, body:0 },
-      guard: { rArm:{x:-65,  z:8},  lArm:{x:-55,  z:-6}, rLeg:{x:-12, z:0}, lLeg:{x:14, z:0}, body:6 },
-      walk:  { rArm:{x:35,   z:0},  lArm:{x:-35,  z:0},  rLeg:{x:-30, z:0}, lLeg:{x:30, z:0}, body:0 },
-      swing: { rArm:{x:-120, z:10}, lArm:{x:-40,  z:-10}, rLeg:{x:-10, z:0}, lLeg:{x:10, z:0}, body:8 }
+      idle:  { rArm:{x:0,z:0}, lArm:{x:0,z:0}, rLeg:{x:0,z:0}, lLeg:{x:0,z:0}, body:0 },
+      guard: { rArm:{x:-65,z:8}, lArm:{x:-55,z:-6}, rLeg:{x:-12,z:0}, lLeg:{x:14,z:0}, body:6 },
+      walk:  { rArm:{x:35,z:0}, lArm:{x:-35,z:0}, rLeg:{x:-30,z:0}, lLeg:{x:30,z:0}, body:0 },
+      swing: { rArm:{x:-120,z:10}, lArm:{x:-40,z:-10}, rLeg:{x:-10,z:0}, lLeg:{x:10,z:0}, body:8 }
     };
 
     let r3 = null, s3, c3, root3, body3, wrap3, pose3 = POSES.idle;
     const parts3 = {};
     let skinReqId = 0;
-
+    let activePoseName = 'idle';
+    let autoMode = false;
+    let autoBasePose = 'idle';
+    let autoNextChangeAt = 0;
+    let autoYawTarget = 0;
+    let poseReturnAt = 0;
+    let last3Frame = 0;
     const rad = d => d * Math.PI / 180;
 
     const MODEL_CENTER_Y = 16;
@@ -2217,29 +2288,95 @@
       c3.updateProjectionMatrix();
     }
 
-    function loop3() {
+    function chooseAutoPose(now) {
+      const choices = ['idle', 'walk', 'guard', 'idle', 'walk', 'swing'];
+      let next = choices[Math.floor(Math.random() * choices.length)];
+      if (next === autoBasePose && next !== 'idle') next = 'idle';
+      autoBasePose = next;
+      pose3 = POSES[next];
+      autoNextChangeAt = now + (next === 'swing' ? 0.95 : 2.0 + Math.random() * 2.2);
+      if (Math.random() < 0.58) autoYawTarget += (Math.random() - 0.5) * 1.15;
+    }
+
+    function loop3(timestamp = 0) {
       requestAnimationFrame(loop3);
       if (!r3 || !wrap3 || wrap3.classList.contains("hidden")) return;
+
+      const now = timestamp / 1000;
+      const dt = last3Frame ? Math.min((timestamp - last3Frame) / 1000, 0.05) : 1 / 60;
+      last3Frame = timestamp;
+
+      if (autoMode && now >= autoNextChangeAt) chooseAutoPose(now);
+      if (!autoMode && activePoseName === 'swing' && poseReturnAt && now >= poseReturnAt) {
+        activePoseName = 'idle';
+        pose3 = POSES.idle;
+        poseReturnAt = 0;
+        updatePoseButtons('idle');
+      }
+
       if (parts3.rArm && pose3) {
-        const k = 0.15;
+        const smooth = 1 - Math.exp(-9.5 * dt);
+        const walking = autoMode ? autoBasePose === 'walk' : activePoseName === 'walk';
+        const idleMotion = autoMode ? autoBasePose === 'idle' : activePoseName === 'idle';
+        const wave = Math.sin(now * (walking ? 5.2 : 1.7));
+        const wave2 = Math.sin(now * 2.3 + 0.8);
+
+        const targets = {
+          rArm: { x: pose3.rArm.x + (walking ? wave * 7 : idleMotion ? Math.sin(now * 1.25) * 1.8 : wave * 1.1), z: pose3.rArm.z + (idleMotion ? wave2 * 1.2 : 0) },
+          lArm: { x: pose3.lArm.x - (walking ? wave * 7 : idleMotion ? Math.sin(now * 1.25 + 0.7) * 1.8 : wave * 1.1), z: pose3.lArm.z - (idleMotion ? wave2 * 1.2 : 0) },
+          rLeg: { x: pose3.rLeg.x + (walking ? -wave * 24 : 0), z: pose3.rLeg.z },
+          lLeg: { x: pose3.lLeg.x + (walking ? wave * 24 : 0), z: pose3.lLeg.z }
+        };
+
         for (const key of ["rArm", "lArm", "rLeg", "lLeg"]) {
-          const p = parts3[key], t = pose3[key];
-          p.rotation.x += (rad(t.x) - p.rotation.x) * k;
-          p.rotation.z += (rad(t.z) - p.rotation.z) * k;
+          const part = parts3[key], target = targets[key];
+          part.rotation.x += (rad(target.x) - part.rotation.x) * smooth;
+          part.rotation.z += (rad(target.z) - part.rotation.z) * smooth;
         }
-        body3.rotation.x += (rad(pose3.body) - body3.rotation.x) * k;
+
+        const breathing = Math.sin(now * 2.0) * (idleMotion ? 0.018 : 0.006);
+        const bodyTargetX = rad(pose3.body) + breathing + (walking ? Math.sin(now * 10.4) * 0.025 : 0);
+        const bodyTargetY = walking ? Math.sin(now * 5.2) * 0.035 : Math.sin(now * 1.15) * (autoMode ? 0.018 : 0.008);
+        body3.rotation.x += (bodyTargetX - body3.rotation.x) * smooth;
+        body3.rotation.y += (bodyTargetY - body3.rotation.y) * smooth;
+
+        if (autoMode && root3) {
+          let yawDelta = autoYawTarget - root3.rotation.y;
+          yawDelta = Math.atan2(Math.sin(yawDelta), Math.cos(yawDelta));
+          root3.rotation.y += yawDelta * (1 - Math.exp(-2.0 * dt));
+        }
       }
       r3.render(s3, c3);
     }
 
-    function setPose(name) {
-      pose3 = POSES[name];
-      document.querySelectorAll(".pose-btn").forEach(b => {
-        const on = b.dataset.pose === name;
-        b.classList.toggle("bg-brand-purple", on);
-        b.classList.toggle("text-white", on);
-        b.classList.toggle("text-gray-300", !on);
+    function updatePoseButtons(name) {
+      document.querySelectorAll(".pose-btn").forEach(button => {
+        const on = button.dataset.pose === name;
+        button.classList.toggle("is-active", on);
+        button.classList.toggle("bg-brand-purple", on);
+        button.classList.toggle("text-white", on);
+        button.classList.toggle("text-gray-300", !on);
       });
+    }
+
+    function setPose(name) {
+      if (name === 'auto') {
+        autoMode = true;
+        activePoseName = 'auto';
+        autoBasePose = 'idle';
+        pose3 = POSES.idle;
+        autoNextChangeAt = performance.now() / 1000 + 1.0;
+        autoYawTarget = root3 ? root3.rotation.y : LIST_YAW;
+        poseReturnAt = 0;
+        updatePoseButtons('auto');
+        return;
+      }
+
+      autoMode = false;
+      activePoseName = name;
+      pose3 = POSES[name] || POSES.idle;
+      poseReturnAt = name === 'swing' ? performance.now() / 1000 + 0.85 : 0;
+      updatePoseButtons(name);
     }
 
     function rectsFor(u, v, w, h, d) {
@@ -2398,7 +2535,7 @@
       tex.needsUpdate = true;
 
       buildModel3D(tex, slim);
-      if (reset) root3.rotation.set(0, LIST_YAW, 0);
+      if (reset) { root3.rotation.set(0, LIST_YAW, 0); autoYawTarget = LIST_YAW; autoMode = false; activePoseName = "idle"; last3Frame = 0; }
 
       img.classList.add("hidden");
       box.classList.remove("hidden");

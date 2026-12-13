@@ -2288,13 +2288,6 @@
       const dt = last3Frame ? Math.min((timestamp - last3Frame) / 1000, 0.05) : 1 / 60;
       last3Frame = timestamp;
 
-      if (activePoseName === 'swing' && poseReturnAt && now >= poseReturnAt) {
-        activePoseName = 'idle';
-        pose3 = POSES.idle;
-        poseReturnAt = 0;
-        updatePoseButtons('idle');
-      }
-
       if (parts3.rArm && pose3 && body3) {
         const smooth = 1 - Math.exp(-10.5 * dt);
         const walking = activePoseName === 'walk';
@@ -2356,7 +2349,7 @@
       const safePose = ['idle', 'guard', 'walk', 'swing'].includes(name) ? name : 'idle';
       activePoseName = safePose;
       pose3 = POSES[safePose];
-      poseReturnAt = safePose === 'swing' ? performance.now() / 1000 + 0.85 : 0;
+      poseReturnAt = 0; // 攻撃ポーズも自動解除せず、選択した状態を維持
       updatePoseButtons(safePose);
     }
 

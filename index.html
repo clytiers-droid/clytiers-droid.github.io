@@ -202,6 +202,13 @@
       height: 100%;
       object-fit: contain;
     }
+    /* Spear / Cart assets have slightly more transparent padding.
+       Enlarge only these two images without changing the icon frame or layout. */
+    .kit-composite-wrap.kit-icon-spear .kit-image-main,
+    .kit-composite-wrap.kit-icon-cart .kit-image-main {
+      transform: scale(1.18);
+      transform-origin: center;
+    }
     .kit-composite-wrap .kit-image-sub {
       position: absolute;
       right: -5px;
@@ -1433,9 +1440,12 @@
       // If the old icon set has no anchor asset, retain the supplied anchor icon.
       if (parts.subMode === 'ANCHOR' && !subFile) subFile = 'IMG_9014.png';
 
-      const wrapClass = context === 'tab'
+      const iconSizeClass = parts.base === 'SPEAR'
+        ? ' kit-icon-spear'
+        : (parts.base === 'CART' ? ' kit-icon-cart' : '');
+      const wrapClass = (context === 'tab'
         ? 'kit-composite-wrap kit-composite-tab'
-        : 'kit-composite-wrap';
+        : 'kit-composite-wrap') + iconSizeClass;
 
       const mainImage = mainFile
         ? `<img class="kit-image-main" src="./${mainFile}" alt="${escapeHtml(parts.base)}" data-kit-name="${escapeHtml(parts.base)}" onerror="handleKitImageError(this)">`

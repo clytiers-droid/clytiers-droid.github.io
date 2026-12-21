@@ -202,15 +202,27 @@
       height: 100%;
       object-fit: contain;
     }
-    /* Spear / Cart assets have slightly more transparent padding.
-       Enlarge only these two images without changing the icon frame or layout. */
+    /* Spear / Cart: enlarge the image box itself instead of scaling the bitmap.
+       This preserves the original PNG interpolation and avoids pixelated blur. */
+    .kit-tier-icon .kit-composite-wrap.kit-icon-spear,
+    .kit-tier-icon .kit-composite-wrap.kit-icon-cart {
+      width: 31px;
+      height: 31px;
+    }
+    .kit-composite-wrap.kit-composite-tab.kit-icon-spear,
+    .kit-composite-wrap.kit-composite-tab.kit-icon-cart {
+      width: 29px;
+      height: 29px;
+    }
+    .modal-kit-icon .kit-composite-wrap.kit-icon-spear,
+    .modal-kit-icon .kit-composite-wrap.kit-icon-cart {
+      width: 37px;
+      height: 37px;
+    }
     .kit-composite-wrap.kit-icon-spear .kit-image-main,
     .kit-composite-wrap.kit-icon-cart .kit-image-main {
-      /* These assets have unusually large transparent margins / thin silhouettes.
-         Enlarge their visible artwork while keeping the existing icon frame. */
-      transform: scale(1.5);
-      transform-origin: center;
-      image-rendering: pixelated;
+      transform: none;
+      image-rendering: auto;
     }
     .kit-composite-wrap .kit-image-sub {
       position: absolute;
@@ -374,6 +386,11 @@
       .kit-tier-icon img {
         width: 18px;
         height: 18px;
+      }
+      .kit-tier-icon .kit-composite-wrap.kit-icon-spear,
+      .kit-tier-icon .kit-composite-wrap.kit-icon-cart {
+        width: 26px;
+        height: 26px;
       }
       .kit-tier-label {
         min-width: 34px;
@@ -1403,6 +1420,9 @@
       SHIELD: 'IMG_8237.png'
     };
 
+    // Crystal asset is loaded directly from the verified public GitHub Raw file.
+    const CRYSTAL_IMAGE_URL = 'https://raw.githubusercontent.com/clytiers-droid/clytiers-droid.github.io/main/IMG_8786.png';
+
     const VANILLA_SUBMODE_ICONS = {
       HITCRYSTAL: 'SWORD',
       CRYSTAL: 'CRYSTAL',
@@ -1450,12 +1470,16 @@
         ? 'kit-composite-wrap kit-composite-tab'
         : 'kit-composite-wrap') + iconSizeClass;
 
+      const imageSrc = fileName => fileName === 'IMG_8786.png'
+        ? CRYSTAL_IMAGE_URL
+        : `./${fileName}`;
+
       const mainImage = mainFile
-        ? `<img class="kit-image-main" src="./${mainFile}" alt="${escapeHtml(parts.base)}" data-kit-name="${escapeHtml(parts.base)}" onerror="handleKitImageError(this)">`
+        ? `<img class="kit-image-main" src="${imageSrc(mainFile)}" alt="${escapeHtml(parts.base)}" data-kit-name="${escapeHtml(parts.base)}" loading="lazy" decoding="async" onerror="handleKitImageError(this)">`
         : `<span class="kit-icon-fallback">${escapeHtml(parts.base.slice(0, 2) || '?')}</span>`;
 
       const subImage = subFile
-        ? `<img class="kit-image-sub" src="./${subFile}" alt="${escapeHtml(parts.subMode)}" data-kit-name="${escapeHtml(parts.subMode)}" onerror="handleKitImageError(this)">`
+        ? `<img class="kit-image-sub" src="${imageSrc(subFile)}" alt="${escapeHtml(parts.subMode)}" data-kit-name="${escapeHtml(parts.subMode)}" loading="lazy" decoding="async" onerror="handleKitImageError(this)">`
         : '';
 
       return `<span class="${wrapClass}" aria-label="${escapeHtml(normalizeKitKey(kitName))}">${mainImage}${subImage}</span>`;

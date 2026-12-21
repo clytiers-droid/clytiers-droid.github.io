@@ -1453,14 +1453,11 @@
     const CRYSTAL_IMAGE_URL = 'https://raw.githubusercontent.com/clytiers-droid/clytiers-droid.github.io/main/IMG_8786.png';
 
     const VANILLA_SUBMODE_ICONS = {
-      // HitCrystal is a Crystal sub-mode, so show the new Crystal artwork
-      // rather than the generic Sword artwork used by the previous mapping.
-      HITCRYSTAL: 'CRYSTAL',
-      'HIT CRYSTAL': 'CRYSTAL',
-      'HIT-CRYSTAL': 'CRYSTAL',
-      CRYSTAL: 'CRYSTAL',
-      'CRYSTAL PVP': 'CRYSTAL',
-      'END CRYSTAL': 'CRYSTAL',
+      // VANILLA(HITCRYSTAL): keep the Vanilla main icon, and always use Sword
+      // as the small lower-right sub-mode icon in both NEW and OLD styles.
+      HITCRYSTAL: 'SWORD',
+      'HIT CRYSTAL': 'SWORD',
+      'HIT-CRYSTAL': 'SWORD',
       DRAIN: 'NET POT',
       ANCHOR: 'ANCHOR',
       DTAP: 'NET POT'

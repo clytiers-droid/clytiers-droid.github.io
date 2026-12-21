@@ -186,6 +186,101 @@
       object-fit: contain;
       display: block;
     }
+
+    /* Main kit icon + small vanilla sub-mode icon in the lower-right corner */
+    .kit-composite-wrap {
+      position: relative;
+      display: inline-block;
+      width: 24px;
+      height: 24px;
+      flex: 0 0 auto;
+      vertical-align: middle;
+    }
+    .kit-composite-wrap .kit-image-main {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .kit-composite-wrap .kit-image-sub {
+      position: absolute;
+      right: -5px;
+      bottom: -4px;
+      width: 15px;
+      height: 15px;
+      padding: 2px;
+      object-fit: contain;
+      border-radius: 50%;
+      background: #120924;
+      border: 1px solid rgba(226,232,240,.8);
+      box-shadow: 0 1px 5px rgba(0,0,0,.55);
+    }
+    .kit-composite-wrap.kit-composite-tab {
+      width: 18px;
+      height: 18px;
+      margin-right: 1px;
+    }
+    .kit-composite-wrap.kit-composite-tab .kit-image-sub {
+      width: 11px;
+      height: 11px;
+      right: -4px;
+      bottom: -3px;
+      padding: 1px;
+    }
+    .kit-tier-icon .kit-composite-wrap { width: 23px; height: 23px; }
+    .modal-kit-icon .kit-composite-wrap { width: 28px; height: 28px; }
+    .modal-kit-icon .kit-composite-wrap .kit-image-sub {
+      width: 16px;
+      height: 16px;
+      right: -5px;
+      bottom: -4px;
+    }
+    .kit-icon-fallback {
+      display: inline-flex;
+      width: 100%;
+      height: 100%;
+      align-items: center;
+      justify-content: center;
+      color: #c4b5fd;
+      font: 900 9px 'Orbitron',sans-serif;
+      letter-spacing: -.04em;
+    }
+    .kit-tab-name {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 2px;
+    }
+    .kit-tab-name small,
+    .modal-kit-name small {
+      font: inherit;
+      font-size: .78em;
+      opacity: .78;
+    }
+    .icon-style-switch { flex-shrink: 0; }
+    .icon-style-btn {
+      min-width: 43px;
+      padding: 5px 9px;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      color: #9ca3af;
+      font: 700 10px 'Noto Sans JP',sans-serif;
+      transition: background .2s ease, color .2s ease, border-color .2s ease, box-shadow .2s ease;
+    }
+    .icon-style-btn.active {
+      color: #fff;
+      background: linear-gradient(135deg,#8b5cf6,#6d28d9);
+      border-color: rgba(216,180,254,.65);
+      box-shadow: 0 0 10px rgba(139,92,246,.28);
+    }
+    .icon-style-btn:not(.active):hover {
+      color: #e9d5ff;
+      background: rgba(139,92,246,.15);
+    }
+    @media(max-width:640px) {
+      .icon-style-switch { margin-left:auto; }
+      .icon-style-btn { min-width:39px; padding:5px 7px; }
+    }
+
     .kit-tier-icon.tier-gold { border-color: #f59e0b; box-shadow: 0 0 10px rgba(245, 158, 11, 0.35); }
     .kit-tier-icon.tier-silver { border-color: #9ca3af; box-shadow: 0 0 10px rgba(156, 163, 175, 0.35); }
     .kit-tier-icon.tier-bronze { border-color: #d97706; box-shadow: 0 0 10px rgba(217, 119, 6, 0.35); }
@@ -642,33 +737,6 @@
           <button onclick="filterKit('OVERALL')" class="kit-tab active bg-brand-purple text-white px-4 py-2 rounded-lg font-orbitron text-xs font-bold whitespace-nowrap flex items-center gap-1.5 border border-brand-lightPurple" data-kit="OVERALL">
             <i class="fa-solid fa-trophy"></i> <span data-i18n="kit_overall">OVERALL</span>
           </button>
-          <button onclick="filterKit('SWORD')" class="kit-tab bg-brand-card hover:bg-brand-border text-gray-300 px-4 py-2 rounded-lg font-orbitron text-xs font-bold whitespace-nowrap flex items-center gap-1.5 border border-brand-border" data-kit="SWORD">
-            <img src="./IMG_8872.png" alt="Sword" class="w-4 h-4 object-contain"> SWORD
-          </button>
-          <button onclick="filterKit('AXE')" class="kit-tab bg-brand-card hover:bg-brand-border text-gray-300 px-4 py-2 rounded-lg font-orbitron text-xs font-bold whitespace-nowrap flex items-center gap-1.5 border border-brand-border" data-kit="AXE">
-            <img src="./IMG_8246.png" alt="Axe" class="w-4 h-4 object-contain"> AXE
-          </button>
-          <button onclick="filterKit('MACE')" class="kit-tab bg-brand-card hover:bg-brand-border text-gray-300 px-4 py-2 rounded-lg font-orbitron text-xs font-bold whitespace-nowrap flex items-center gap-1.5 border border-brand-border" data-kit="MACE">
-            <img src="./IMG_8236.png" alt="Mace" class="w-4 h-4 object-contain"> MACE
-          </button>
-          <button onclick="filterKit('SPEAR')" class="kit-tab bg-brand-card hover:bg-brand-border text-gray-300 px-4 py-2 rounded-lg font-orbitron text-xs font-bold whitespace-nowrap flex items-center gap-1.5 border border-brand-border" data-kit="SPEAR">
-            <img src="./IMG_8233.png" alt="Spear" class="w-4 h-4 object-contain"> SPEAR
-          </button>
-          <button onclick="filterKit('VANILLA')" class="kit-tab bg-brand-card hover:bg-brand-border text-gray-300 px-4 py-2 rounded-lg font-orbitron text-xs font-bold whitespace-nowrap flex items-center gap-1.5 border border-brand-border" data-kit="VANILLA">
-            <img src="./IMG_8232.png" alt="Vanilla" class="w-4 h-4 object-contain"> VANILLA
-          </button>
-          <button onclick="filterKit('SHIELD')" class="kit-tab bg-brand-card hover:bg-brand-border text-gray-300 px-4 py-2 rounded-lg font-orbitron text-xs font-bold whitespace-nowrap flex items-center gap-1.5 border border-brand-border" data-kit="SHIELD">
-            <img src="./IMG_8237.png" alt="Shield" class="w-4 h-4 object-contain"> SHIELD
-          </button>
-          <button onclick="filterKit('POT')" class="kit-tab bg-brand-card hover:bg-brand-border text-gray-300 px-4 py-2 rounded-lg font-orbitron text-xs font-bold whitespace-nowrap flex items-center gap-1.5 border border-brand-border" data-kit="POT">
-            <img src="./IMG_8239.png" alt="Pot" class="w-4 h-4 object-contain"> POT
-          </button>
-          <button onclick="filterKit('CART')" class="kit-tab bg-brand-card hover:bg-brand-border text-gray-300 px-4 py-2 rounded-lg font-orbitron text-xs font-bold whitespace-nowrap flex items-center gap-1.5 border border-brand-border" data-kit="CART">
-            <img src="./IMG_8244.png" alt="Cart" class="w-4 h-4 object-contain"> CART
-          </button>
-          <button onclick="filterKit('UHC')" class="kit-tab bg-brand-card hover:bg-brand-border text-gray-300 px-4 py-2 rounded-lg font-orbitron text-xs font-bold whitespace-nowrap flex items-center gap-1.5 border border-brand-border" data-kit="UHC">
-            <img src="./IMG_8238.png" alt="UHC" class="w-4 h-4 object-contain"> UHC
-          </button>
         </div>
 
         <!-- Load Button & CoolDown Display -->
@@ -686,8 +754,12 @@
           <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 text-xs"></i>
           <input type="text" id="search-input" onkeyup="renderTable()" placeholder="Search MCID..." data-i18n-placeholder="search_placeholder" class="w-full bg-brand-dark border border-brand-border rounded-lg pl-9 pr-4 py-2 text-xs font-mono text-white focus:outline-none focus:border-brand-purple">
         </div>
-        <div class="text-xs text-gray-400 font-mono">
-          <span data-i18n="click_row_hint">※ プレイヤー行をクリックで詳細Tierを表示</span>
+        <div class="flex flex-wrap items-center justify-end gap-3">
+          <span class="text-xs text-gray-400 font-mono" data-i18n="click_row_hint">※ プレイヤー行をクリックで詳細Tierを表示</span>
+          <div class="icon-style-switch inline-flex items-center gap-1 rounded-lg border border-brand-border bg-brand-dark p-1" role="group" aria-label="Kit icon style">
+            <button type="button" id="icon-style-new" class="icon-style-btn active" aria-pressed="true" onclick="setIconStyle('new')" data-i18n="icon_style_new">新式</button>
+            <button type="button" id="icon-style-old" class="icon-style-btn" aria-pressed="false" onclick="setIconStyle('old')" data-i18n="icon_style_old">旧式</button>
+          </div>
         </div>
       </div>
 
@@ -812,6 +884,8 @@
         load_btn: "LOAD",
         search_placeholder: "Search MCID...",
         click_row_hint: "※ プレイヤー行をクリックで詳細Tierを表示",
+        icon_style_new: "新式",
+        icon_style_old: "旧式",
         th_rank: "RANK",
         th_player: "PLAYER",
         th_country: "COUNTRY",
@@ -860,6 +934,8 @@
         load_btn: "LOAD",
         search_placeholder: "Search MCID...",
         click_row_hint: "* Click a player row to view detailed tiers",
+        icon_style_new: "NEW",
+        icon_style_old: "OLD",
         th_rank: "RANK",
         th_player: "PLAYER",
         th_country: "COUNTRY",
@@ -1115,6 +1191,8 @@
 
     let activeKitFilter = 'OVERALL';
     let playersData = [];
+    let availableKits = [];
+    let currentIconStyle = 'new';
     let isDataLoaded = false;
     let cooldownTimer = null;
 
@@ -1238,22 +1316,183 @@
       return total;
     }
 
-    function getKitImageTag(kitName) {
-      const map = {
-        VANILLA: 'IMG_8232.png',
-        SPEAR: 'IMG_8233.png',
-        SWORD: 'IMG_8872.png',
-        MACE: 'IMG_8236.png',
-        SHIELD: 'IMG_8237.png',
-        UHC: 'IMG_8238.png',
-        POT: 'IMG_8239.png',
-        CART: 'IMG_8244.png',
-        AXE: 'IMG_8246.png'
-      };
-      if (map[kitName]) {
-        return `<img src="./${map[kitName]}" alt="${kitName}" class="w-4 h-4 object-contain inline-block">`;
+    function normalizeHeaderKey(value) {
+      return String(value ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    }
+
+    function normalizeKitKey(value) {
+      return String(value ?? '')
+        .trim()
+        .toUpperCase()
+        .replace(/\s+/g, ' ')
+        .replace(/\s*\(\s*/g, '(')
+        .replace(/\s*\)\s*/g, ')');
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[char]));
+    }
+
+    function splitKitName(kitName) {
+      const key = normalizeKitKey(kitName);
+      const match = key.match(/^VANILLA\((.+)\)$/);
+      return match ? { base: 'VANILLA', subMode: match[1] } : { base: key, subMode: '' };
+    }
+
+    function getKitNameHtml(kitName) {
+      const parts = splitKitName(kitName);
+      if (!parts.subMode) return escapeHtml(parts.base);
+      return `<span>VANILLA</span><small>(${escapeHtml(parts.subMode)})</small>`;
+    }
+
+    const OLD_KIT_IMAGE_MAP = {
+      VANILLA: 'IMG_8232.png',
+      SPEAR: 'IMG_8233.png',
+      SWORD: 'IMG_8872.png',
+      MACE: 'IMG_8236.png',
+      SHIELD: 'IMG_8237.png',
+      UHC: 'IMG_8238.png',
+      POT: 'IMG_8239.png',
+      'NET POT': 'IMG_8239.png',
+      CART: 'IMG_8244.png',
+      AXE: 'IMG_8246.png'
+    };
+
+    const NEW_KIT_IMAGE_MAP = {
+      CRYSTAL: 'IMG_8786.png',
+      POT: 'IMG_8796.png',
+      MACE: 'IMG_8800.png',
+      AXE: 'IMG_8801.png',
+      SWORD: 'IMG_8803.png',
+      'NET POT': 'IMG_8804.png',
+      UHC: 'IMG_8805.png',
+      PEAR: 'IMG_8806.png',
+      SPEAR: 'IMG_8809.png',
+      CART: 'IMG_8810.png',
+      'DIAMOND CRYSTAL': 'IMG_8811.png',
+      ELYTRA: 'IMG_8813.png',
+      TOTEM: 'IMG_9013.png',
+      ANCHOR: 'IMG_9014.png',
+      // Vanilla has no separate new base asset in the supplied image list.
+      VANILLA: 'IMG_8232.png',
+      SHIELD: 'IMG_8237.png'
+    };
+
+    const VANILLA_SUBMODE_ICONS = {
+      HITCRYSTAL: 'SWORD',
+      DRAIN: 'NET POT',
+      ANCHOR: 'ANCHOR',
+      DTAP: 'NET POT'
+    };
+
+    function resolveKitImageFile(kitName, style = currentIconStyle) {
+      const key = normalizeKitKey(kitName);
+      const map = style === 'old' ? OLD_KIT_IMAGE_MAP : NEW_KIT_IMAGE_MAP;
+      return map[key] || (style === 'old' ? NEW_KIT_IMAGE_MAP[key] : OLD_KIT_IMAGE_MAP[key]) || '';
+    }
+
+    function getKitImageTag(kitName, context = 'tier') {
+      const parts = splitKitName(kitName);
+      const mainFile = resolveKitImageFile(parts.base);
+      const subKey = parts.subMode ? VANILLA_SUBMODE_ICONS[parts.subMode] : '';
+      let subFile = subKey ? resolveKitImageFile(subKey) : '';
+
+      // If the old icon set has no anchor asset, retain the supplied anchor icon.
+      if (parts.subMode === 'ANCHOR' && !subFile) subFile = 'IMG_9014.png';
+
+      const wrapClass = context === 'tab'
+        ? 'kit-composite-wrap kit-composite-tab'
+        : 'kit-composite-wrap';
+
+      const mainImage = mainFile
+        ? `<img class="kit-image-main" src="./${mainFile}" alt="${escapeHtml(parts.base)}">`
+        : `<span class="kit-icon-fallback">${escapeHtml(parts.base.slice(0, 2) || '?')}</span>`;
+
+      const subImage = subFile
+        ? `<img class="kit-image-sub" src="./${subFile}" alt="${escapeHtml(parts.subMode)}">`
+        : '';
+
+      return `<span class="${wrapClass}" aria-label="${escapeHtml(normalizeKitKey(kitName))}">${mainImage}${subImage}</span>`;
+    }
+
+    function getAvailableKitSortOrder(a, b) {
+      const preferred = ['SWORD', 'AXE', 'MACE', 'SPEAR', 'VANILLA', 'SHIELD', 'POT', 'CART', 'UHC'];
+      const aParts = splitKitName(a);
+      const bParts = splitKitName(b);
+      const ai = preferred.indexOf(aParts.base);
+      const bi = preferred.indexOf(bParts.base);
+      const aRank = ai < 0 ? preferred.length : ai;
+      const bRank = bi < 0 ? preferred.length : bi;
+      if (aRank !== bRank) return aRank - bRank;
+      if (aParts.base === bParts.base) {
+        if (!aParts.subMode) return -1;
+        if (!bParts.subMode) return 1;
       }
-      return '';
+      return a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
+    }
+
+    function renderKitTabs() {
+      const container = document.getElementById('kit-tabs-container');
+      if (!container) return;
+
+      if (activeKitFilter !== 'OVERALL' && !availableKits.includes(activeKitFilter)) {
+        activeKitFilter = 'OVERALL';
+      }
+
+      container.innerHTML = '';
+      const overallButton = document.createElement('button');
+      overallButton.type = 'button';
+      overallButton.className = 'kit-tab active bg-brand-purple text-white px-4 py-2 rounded-lg font-orbitron text-xs font-bold whitespace-nowrap flex items-center gap-1.5 border border-brand-lightPurple';
+      overallButton.dataset.kit = 'OVERALL';
+      overallButton.innerHTML = `<i class="fa-solid fa-trophy"></i> <span data-i18n="kit_overall">${escapeHtml(t('kit_overall'))}</span>`;
+      overallButton.onclick = () => filterKit('OVERALL');
+      container.appendChild(overallButton);
+
+      for (const kit of availableKits) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'kit-tab bg-brand-card hover:bg-brand-border text-gray-300 px-4 py-2 rounded-lg font-orbitron text-xs font-bold whitespace-nowrap flex items-center gap-1.5 border border-brand-border';
+        button.dataset.kit = kit;
+        button.title = kit;
+        button.innerHTML = `${getKitImageTag(kit, 'tab')} <span class="kit-tab-name">${getKitNameHtml(kit)}</span>`;
+        button.onclick = () => filterKit(kit);
+        container.appendChild(button);
+      }
+
+      // Reflect current language and selected tab immediately.
+      container.querySelectorAll('.kit-tab').forEach(button => {
+        const active = button.dataset.kit === activeKitFilter;
+        button.className = active
+          ? 'kit-tab active bg-brand-purple text-white px-4 py-2 rounded-lg font-orbitron text-xs font-bold whitespace-nowrap flex items-center gap-1.5 border border-brand-lightPurple'
+          : 'kit-tab bg-brand-card hover:bg-brand-border text-gray-300 px-4 py-2 rounded-lg font-orbitron text-xs font-bold whitespace-nowrap flex items-center gap-1.5 border border-brand-border';
+      });
+    }
+
+    function setIconStyle(style) {
+      currentIconStyle = style === 'old' ? 'old' : 'new';
+
+      const newButton = document.getElementById('icon-style-new');
+      const oldButton = document.getElementById('icon-style-old');
+      if (newButton && oldButton) {
+        const isNew = currentIconStyle === 'new';
+        newButton.classList.toggle('active', isNew);
+        newButton.setAttribute('aria-pressed', String(isNew));
+        oldButton.classList.toggle('active', !isNew);
+        oldButton.setAttribute('aria-pressed', String(!isNew));
+      }
+
+      renderKitTabs();
+      if (isDataLoaded) renderTable();
+
+      const modal = document.getElementById('player-modal');
+      if (modal && !modal.classList.contains('hidden')) {
+        modal.querySelectorAll('.modal-kit-item[data-kit]').forEach(item => {
+          const icon = item.querySelector('.modal-kit-icon');
+          if (icon) icon.innerHTML = getKitImageTag(item.dataset.kit, 'modal');
+        });
+      }
     }
 
     function getTierColorClass(tierStr) {
@@ -1339,13 +1578,12 @@
 
     function filterKit(kit) {
       activeKitFilter = kit;
-      
+
       document.querySelectorAll('.kit-tab').forEach(btn => {
-        if (btn.getAttribute('data-kit') === kit) {
-          btn.className = "kit-tab active bg-brand-purple text-white px-4 py-2 rounded-lg font-orbitron text-xs font-bold whitespace-nowrap flex items-center gap-1.5 border border-brand-lightPurple";
-        } else {
-          btn.className = "kit-tab bg-brand-card hover:bg-brand-border text-gray-300 px-4 py-2 rounded-lg font-orbitron text-xs font-bold whitespace-nowrap flex items-center gap-1.5 border border-brand-border";
-        }
+        const active = btn.getAttribute('data-kit') === kit;
+        btn.className = active
+          ? "kit-tab active bg-brand-purple text-white px-4 py-2 rounded-lg font-orbitron text-xs font-bold whitespace-nowrap flex items-center gap-1.5 border border-brand-lightPurple"
+          : "kit-tab bg-brand-card hover:bg-brand-border text-gray-300 px-4 py-2 rounded-lg font-orbitron text-xs font-bold whitespace-nowrap flex items-center gap-1.5 border border-brand-border";
       });
 
       renderTable();
@@ -1479,21 +1717,76 @@
         const response = await fetch(webAppUrl);
         const rawData = await response.json();
 
-        playersData = rawData.map(p => {
-          let normalizedKits = {};
+        if (!Array.isArray(rawData)) {
+          throw new Error('GAS response must be an array of player records.');
+        }
+
+        const reservedCompetitionFields = new Set([
+          'mcid', 'player', 'country', 'skin', 'discordid',
+          // Backward-compatible metadata aliases used by the existing site.
+          'uuid', 'name', 'username', 'id', 'rawid', 'isuuid',
+          'kits', 'rawskin', 'skinnote'
+        ]);
+
+        function readPlayerField(record, aliases) {
+          const entries = Object.entries(record || {});
+          // Respect the alias priority, e.g. Player before legacy Name.
+          for (const alias of aliases) {
+            const wanted = normalizeHeaderKey(alias);
+            const found = entries.find(([key]) => normalizeHeaderKey(key) === wanted);
+            if (found) return found[1];
+          }
+          return '';
+        }
+
+        playersData = rawData.map(record => {
+          const p = record && typeof record === 'object' ? record : {};
+          const normalizedKits = {};
           let skinFromKits = '';
-          if (p.kits) {
-            for (let [k, v] of Object.entries(p.kits)) {
-              if (k.trim().toUpperCase() === 'SKIN') {
-                skinFromKits = v;
+
+          const nestedKits = p.kits && typeof p.kits === 'object'
+            ? p.kits
+            : (p.Kits && typeof p.Kits === 'object' ? p.Kits : null);
+
+          if (nestedKits) {
+            for (const [rawKey, rawValue] of Object.entries(nestedKits)) {
+              const headerKey = normalizeHeaderKey(rawKey);
+              if (headerKey === 'skin') {
+                skinFromKits = rawValue;
                 continue;
               }
-              normalizedKits[k.toUpperCase()] = v ? v.toString().trim().toUpperCase() : '';
+              if (reservedCompetitionFields.has(headerKey)) continue;
+              const kitKey = normalizeKitKey(rawKey);
+              if (!kitKey) continue;
+              normalizedKits[kitKey] = rawValue == null ? '' : String(rawValue).trim().toUpperCase();
             }
           }
 
-          const isJavaUuid = isUuid(p.uuid);
-          const rawSkin = p.skin || p.Skin || p.SKIN || skinFromKits;
+          // GAS may return competitions as top-level spreadsheet columns
+          // rather than inside p.kits. Treat every non-metadata column as a kit.
+          for (const [rawKey, rawValue] of Object.entries(p)) {
+            const headerKey = normalizeHeaderKey(rawKey);
+            if (reservedCompetitionFields.has(headerKey)) continue;
+            if (rawValue && typeof rawValue === 'object') continue;
+
+            const kitKey = normalizeKitKey(rawKey);
+            if (!kitKey) continue;
+            const value = rawValue == null ? '' : String(rawValue).trim().toUpperCase();
+
+            if (!(kitKey in normalizedKits) || value !== '') {
+              normalizedKits[kitKey] = value;
+            }
+          }
+
+          const mcidValue = readPlayerField(p, ['mcid']);
+          const uuidValue = readPlayerField(p, ['uuid']);
+          const playerValue = readPlayerField(p, ['player', 'name', 'username']);
+          const rawIdValue = uuidValue || mcidValue || readPlayerField(p, ['id']) || playerValue;
+          const rawId = String(rawIdValue || '').trim();
+          const playerName = String(playerValue || mcidValue || rawId || 'Unknown').trim();
+
+          const countryValue = readPlayerField(p, ['country']);
+          const rawSkin = readPlayerField(p, ['skin']) || skinFromKits;
           const skin = normalizeSkinValue(rawSkin);
 
           let skinNote = '';
@@ -1504,16 +1797,23 @@
 
           return {
             ...p,
-            rawId: p.uuid,
-            name: p.name,
-            isUuid: isJavaUuid,
-            country: formatCountry(p.country),
-            skin: skin,
+            rawId,
+            name: playerName,
+            isUuid: isUuid(rawId),
+            country: formatCountry(String(countryValue || '')),
+            skin,
             rawSkin: rawSkin ? String(rawSkin) : '',
-            skinNote: skinNote,
+            skinNote,
             kits: normalizedKits
           };
         });
+
+        // Generate the competition list directly from every GAS row.
+        // This automatically adds future columns without site-code edits.
+        availableKits = [...new Set(playersData.flatMap(player => Object.keys(player.kits || {})))]
+          .sort(getAvailableKitSortOrder);
+
+        renderKitTabs();
 
         isDataLoaded = true;
         renderTable();
@@ -1603,9 +1903,8 @@
 
         // OVERALLでは全競技を固定順で表示し、未取得競技は点線の空丸にする。
         // 個別Kitタブでは選択中の競技だけを表示する。
-        const allKitOrder = ['SWORD', 'AXE', 'MACE', 'SPEAR', 'VANILLA', 'SHIELD', 'POT', 'CART', 'UHC'];
         const kitsToDisplay = activeKitFilter === 'OVERALL'
-          ? allKitOrder.map(kit => [kit, p.kits && p.kits[kit] ? p.kits[kit] : ''])
+          ? availableKits.map(kit => [kit, p.kits && p.kits[kit] ? p.kits[kit] : ''])
           : [[activeKitFilter, p.kits ? p.kits[activeKitFilter] : '']];
 
         const kitTierItems = [];
@@ -1693,8 +1992,7 @@
 
       const kitsContainer = document.getElementById('modal-kits');
       kitsContainer.innerHTML = '';
-      const kitOrder = ['SWORD', 'AXE', 'MACE', 'SPEAR', 'VANILLA', 'SHIELD', 'POT', 'CART', 'UHC'];
-      const acquiredKits = kitOrder.filter(kit => player.kits && player.kits[kit]);
+      const acquiredKits = availableKits.filter(kit => player.kits && player.kits[kit]);
       for (const kit of acquiredKits) {
         const tier = player.kits[kit];
         const colorClass = getTierColorClass(tier);
@@ -1702,9 +2000,10 @@
         const kitScore = getTierScoreValue(tier);
         const item = document.createElement('div');
         item.className = 'modal-kit-item';
+        item.dataset.kit = kit;
         item.innerHTML = `
           <div class="modal-kit-icon ${colorClass}">${imgTag}</div>
-          <div class="modal-kit-name">${kit}</div>
+          <div class="modal-kit-name">${getKitNameHtml(kit)}</div>
           <div class="modal-kit-tier ${colorClass}">${tier}</div>
           <div class="modal-kit-points">+${kitScore} pts</div>
         `;

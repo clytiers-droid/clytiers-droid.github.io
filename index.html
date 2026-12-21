@@ -237,6 +237,28 @@
       border: 1px solid rgba(226,232,240,.8);
       box-shadow: 0 1px 5px rgba(0,0,0,.55);
     }
+    /* The Crystal sub-mode badge needs a little more room to remain recognizable. */
+    .kit-composite-wrap.kit-submode-crystal .kit-image-sub {
+      width: 18px;
+      height: 18px;
+      right: -6px;
+      bottom: -5px;
+      padding: 1px;
+    }
+    .kit-composite-wrap.kit-composite-tab.kit-submode-crystal .kit-image-sub {
+      width: 15px;
+      height: 15px;
+      right: -5px;
+      bottom: -4px;
+      padding: 1px;
+    }
+    .modal-kit-icon .kit-composite-wrap.kit-submode-crystal .kit-image-sub {
+      width: 19px;
+      height: 19px;
+      right: -6px;
+      bottom: -5px;
+      padding: 1px;
+    }
     .kit-composite-wrap.kit-composite-tab {
       width: 18px;
       height: 18px;
@@ -1424,9 +1446,14 @@
     const CRYSTAL_IMAGE_URL = 'https://raw.githubusercontent.com/clytiers-droid/clytiers-droid.github.io/main/IMG_8786.png';
 
     const VANILLA_SUBMODE_ICONS = {
-      HITCRYSTAL: 'SWORD',
+      // HitCrystal is a Crystal sub-mode, so show the new Crystal artwork
+      // rather than the generic Sword artwork used by the previous mapping.
+      HITCRYSTAL: 'CRYSTAL',
+      'HIT CRYSTAL': 'CRYSTAL',
+      'HIT-CRYSTAL': 'CRYSTAL',
       CRYSTAL: 'CRYSTAL',
       'CRYSTAL PVP': 'CRYSTAL',
+      'END CRYSTAL': 'CRYSTAL',
       DRAIN: 'NET POT',
       ANCHOR: 'ANCHOR',
       DTAP: 'NET POT'
@@ -1466,9 +1493,13 @@
       const iconSizeClass = parts.base === 'SPEAR'
         ? ' kit-icon-spear'
         : (parts.base === 'CART' ? ' kit-icon-cart' : '');
+      const subModeKey = normalizeKitKey(parts.subMode);
+      const isCrystalSubMode = Boolean(subKey && subKey.startsWith('CRYSTAL'));
       const wrapClass = (context === 'tab'
         ? 'kit-composite-wrap kit-composite-tab'
-        : 'kit-composite-wrap') + iconSizeClass;
+        : 'kit-composite-wrap')
+        + iconSizeClass
+        + (isCrystalSubMode ? ' kit-submode-crystal' : '');
 
       const imageSrc = fileName => fileName === 'IMG_8786.png'
         ? CRYSTAL_IMAGE_URL
@@ -1479,7 +1510,7 @@
         : `<span class="kit-icon-fallback">${escapeHtml(parts.base.slice(0, 2) || '?')}</span>`;
 
       const subImage = subFile
-        ? `<img class="kit-image-sub" src="${imageSrc(subFile)}" alt="${escapeHtml(parts.subMode)}" data-kit-name="${escapeHtml(parts.subMode)}" loading="lazy" decoding="async" onerror="handleKitImageError(this)">`
+        ? `<img class="kit-image-sub" src="${imageSrc(subFile)}" alt="${escapeHtml(subModeKey)}" data-kit-name="${escapeHtml(subModeKey)}" loading="lazy" decoding="async" onerror="handleKitImageError(this)">`
         : '';
 
       return `<span class="${wrapClass}" aria-label="${escapeHtml(normalizeKitKey(kitName))}">${mainImage}${subImage}</span>`;

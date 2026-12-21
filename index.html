@@ -1,3 +1,54 @@
+logo
+more
+question-ai-logo
+managemanage
+managemanage
+useruser
+fullfull
+closeclose
+Chat AI
+こんにちは！何かお手伝いできる質問はありますか？
+日本の伝統的な茶道はどのような文化活動ですか？
+日本の公用語は何ですか？
+
+AIに聞く
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -1241,6 +1292,7 @@
           img.src = DEFAULT_STEVE_BODY;
         }
       } else {
+        img.onerror = null;
         img.src = DEFAULT_STEVE_BODY;
       }
     }
@@ -1256,6 +1308,7 @@
           img.src = DEFAULT_STEVE_BODY;
         }
       } else {
+        img.onerror = null;
         img.src = DEFAULT_STEVE_BODY;
       }
     }
@@ -1329,6 +1382,14 @@
         .replace(/\s*\)\s*/g, ')');
     }
 
+    // GAS の TRUE/FALSE や boolean 値は Tier ではないため、競技データにしない。
+    function normalizeTierValue(rawValue) {
+      if (rawValue === undefined || rawValue === null || typeof rawValue === 'boolean') return '';
+      const value = String(rawValue).trim().toUpperCase();
+      if (!value || value === 'TRUE' || value === 'FALSE') return '';
+      return value;
+    }
+
     function escapeHtml(value) {
       return String(value ?? '').replace(/[&<>"']/g, char => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -1361,7 +1422,10 @@
     };
 
     const NEW_KIT_IMAGE_MAP = {
+      // Crystal uses the supplied new icon file. Keep the filename exact (case-sensitive hosts).
       CRYSTAL: 'IMG_8786.png',
+      'CRYSTAL PVP': 'IMG_8786.png',
+      'END CRYSTAL': 'IMG_8786.png',
       POT: 'IMG_8796.png',
       MACE: 'IMG_8800.png',
       AXE: 'IMG_8801.png',
@@ -1382,6 +1446,8 @@
 
     const VANILLA_SUBMODE_ICONS = {
       HITCRYSTAL: 'SWORD',
+      CRYSTAL: 'CRYSTAL',
+      'CRYSTAL PVP': 'CRYSTAL',
       DRAIN: 'NET POT',
       ANCHOR: 'ANCHOR',
       DTAP: 'NET POT'
@@ -1390,7 +1456,23 @@
     function resolveKitImageFile(kitName, style = currentIconStyle) {
       const key = normalizeKitKey(kitName);
       const map = style === 'old' ? OLD_KIT_IMAGE_MAP : NEW_KIT_IMAGE_MAP;
+
+      // Crystal is a new-style asset and should remain available in either style.
+      if (key === 'CRYSTAL' || key === 'CRYSTAL PVP' || key === 'END CRYSTAL') {
+        return 'IMG_8786.png';
+      }
       return map[key] || (style === 'old' ? NEW_KIT_IMAGE_MAP[key] : OLD_KIT_IMAGE_MAP[key]) || '';
+    }
+
+    function handleKitImageError(img) {
+      if (!img || img.dataset.fallbackHandled === 'true') return;
+      img.dataset.fallbackHandled = 'true';
+      img.onerror = null;
+      const label = normalizeKitKey(img.dataset.kitName || img.alt || '?');
+      const fallback = document.createElement('span');
+      fallback.className = 'kit-icon-fallback';
+      fallback.textContent = label.slice(0, 2) || '?';
+      img.replaceWith(fallback);
     }
 
     function getKitImageTag(kitName, context = 'tier') {
@@ -1407,11 +1489,11 @@
         : 'kit-composite-wrap';
 
       const mainImage = mainFile
-        ? `<img class="kit-image-main" src="./${mainFile}" alt="${escapeHtml(parts.base)}">`
+        ? `<img class="kit-image-main" src="./${mainFile}" alt="${escapeHtml(parts.base)}" data-kit-name="${escapeHtml(parts.base)}" onerror="handleKitImageError(this)">`
         : `<span class="kit-icon-fallback">${escapeHtml(parts.base.slice(0, 2) || '?')}</span>`;
 
       const subImage = subFile
-        ? `<img class="kit-image-sub" src="./${subFile}" alt="${escapeHtml(parts.subMode)}">`
+        ? `<img class="kit-image-sub" src="./${subFile}" alt="${escapeHtml(parts.subMode)}" data-kit-name="${escapeHtml(parts.subMode)}" onerror="handleKitImageError(this)">`
         : '';
 
       return `<span class="${wrapClass}" aria-label="${escapeHtml(normalizeKitKey(kitName))}">${mainImage}${subImage}</span>`;
@@ -1714,7 +1796,10 @@
         const sep = GAS_WEB_APP_URL.includes("?") ? "&" : "?";
         const webAppUrl = `${GAS_WEB_APP_URL}${sep}t=` + new Date().getTime();
         
-        const response = await fetch(webAppUrl);
+        const response = await fetch(webAppUrl, { cache: 'no-store' });
+        if (!response.ok) {
+          throw new Error(`GAS request failed: HTTP ${response.status}`);
+        }
         const rawData = await response.json();
 
         if (!Array.isArray(rawData)) {
@@ -1723,9 +1808,11 @@
 
         const reservedCompetitionFields = new Set([
           'mcid', 'player', 'country', 'skin', 'discordid',
-          // Backward-compatible metadata aliases used by the existing site.
+          // Backward-compatible player metadata aliases.
           'uuid', 'name', 'username', 'id', 'rawid', 'isuuid',
-          'kits', 'rawskin', 'skinnote'
+          'kits', 'rawskin', 'skinnote',
+          // GAS access/permission metadata; these are never competition columns.
+          'haspass'
         ]);
 
         function readPlayerField(record, aliases) {
@@ -1756,14 +1843,16 @@
                 continue;
               }
               if (reservedCompetitionFields.has(headerKey)) continue;
+              if (rawValue && typeof rawValue === 'object') continue;
+
               const kitKey = normalizeKitKey(rawKey);
               if (!kitKey) continue;
-              normalizedKits[kitKey] = rawValue == null ? '' : String(rawValue).trim().toUpperCase();
+              normalizedKits[kitKey] = normalizeTierValue(rawValue);
             }
           }
 
           // GAS may return competitions as top-level spreadsheet columns
-          // rather than inside p.kits. Treat every non-metadata column as a kit.
+          // rather than inside p.kits. Ignore all reserved metadata and flags.
           for (const [rawKey, rawValue] of Object.entries(p)) {
             const headerKey = normalizeHeaderKey(rawKey);
             if (reservedCompetitionFields.has(headerKey)) continue;
@@ -1771,7 +1860,8 @@
 
             const kitKey = normalizeKitKey(rawKey);
             if (!kitKey) continue;
-            const value = rawValue == null ? '' : String(rawValue).trim().toUpperCase();
+            const value = normalizeTierValue(rawValue);
+            if (!value) continue;
 
             if (!(kitKey in normalizedKits) || value !== '') {
               normalizedKits[kitKey] = value;
@@ -1808,10 +1898,13 @@
           };
         });
 
-        // Generate the competition list directly from every GAS row.
-        // This automatically adds future columns without site-code edits.
-        availableKits = [...new Set(playersData.flatMap(player => Object.keys(player.kits || {})))]
-          .sort(getAvailableKitSortOrder);
+        // Show only columns that contain at least one real Tier value.
+        // Blank columns, hasPass flags and boolean values must not create Kit tabs.
+        availableKits = [...new Set(playersData.flatMap(player =>
+          Object.entries(player.kits || {})
+            .filter(([, tier]) => Boolean(normalizeTierValue(tier)))
+            .map(([kit]) => kit)
+        ))].sort(getAvailableKitSortOrder);
 
         renderKitTabs();
 
@@ -1912,15 +2005,18 @@
           if (tier) {
             const colorClass = getTierColorClass(tier);
             const imgTag = getKitImageTag(kit);
+            const safeKit = escapeHtml(kit);
+            const safeTier = escapeHtml(tier);
             kitTierItems.push(`
-              <div class="kit-tier-item" title="${kit}: ${tier}" aria-label="${kit}: ${tier}">
+              <div class="kit-tier-item" title="${safeKit}: ${safeTier}" aria-label="${safeKit}: ${safeTier}">
                 <div class="kit-tier-icon ${colorClass}">${imgTag}</div>
-                <span class="kit-tier-label ${colorClass}">${tier}</span>
+                <span class="kit-tier-label ${colorClass}">${safeTier}</span>
               </div>
             `);
           } else {
+            const safeKit = escapeHtml(kit);
             kitTierItems.push(`
-              <div class="kit-tier-item kit-tier-item-unranked" title="${kit}: No Tier" aria-label="${kit}: No Tier">
+              <div class="kit-tier-item kit-tier-item-unranked" title="${safeKit}: No Tier" aria-label="${safeKit}: No Tier">
                 <div class="kit-tier-icon kit-tier-unranked" aria-hidden="true"></div>
                 <span class="kit-tier-label kit-tier-label-unranked">-</span>
               </div>
@@ -1933,12 +2029,14 @@
           const tier = p.kits ? p.kits[activeKitFilter] : '';
           const fullTitle = formatTierFullTitle(tier);
           if (fullTitle) {
-            subTierTextHtml = `<div class="text-[10px] text-brand-lightPurple font-mono whitespace-nowrap">${fullTitle}</div>`;
+            subTierTextHtml = `<div class="text-[10px] text-brand-lightPurple font-mono whitespace-nowrap">${escapeHtml(fullTitle)}</div>`;
           }
         }
 
         const originalIndex = playersData.findIndex(item => item.name === p.name && item.rawId === p.rawId);
-        const editionTag = p.isUuid ? '' : `<span class="text-[9px] text-sky-400 ml-1 font-mono">${t('bedrock_tag')}</span>`;
+        const displayName = escapeHtml(p.name);
+        const displayCountry = escapeHtml(p.country || '');
+        const editionTag = p.isUuid ? '' : `<span class="text-[9px] text-sky-400 ml-1 font-mono">${escapeHtml(t('bedrock_tag'))}</span>`;
 
         tr.innerHTML = `
           <td class="py-3 px-4 text-center">
@@ -1946,16 +2044,16 @@
               <div class="rank-banner-box ${rankBoxClass} ${shiningClass} mx-auto">
                 <span>${rankNum}.</span>
                 <div class="relative h-12 w-12 overflow-hidden shrink-0 -translate-x-1">
-                  <img src="${TRANSPARENT_GIF}" data-index="${originalIndex}" alt="${p.name}" class="h-full w-full object-contain" onerror="handleSkinError(this)">
+                  <img src="${TRANSPARENT_GIF}" data-index="${originalIndex}" alt="${displayName}" class="h-full w-full object-contain" onerror="handleSkinError(this)">
                 </div>
               </div>
             </div>
           </td>
           <td class="p-3">
-            <div class="font-bold text-white tracking-wide text-sm truncate">${p.name} ${editionTag}</div>
+            <div class="font-bold text-white tracking-wide text-sm truncate">${displayName} ${editionTag}</div>
             ${subTierTextHtml}
           </td>
-          <td class="p-3 text-center text-base">${p.country || ''}</td>
+          <td class="p-3 text-center text-base">${displayCountry}</td>
           <td class="kit-tier-cell p-3 text-right align-middle">${kitBadges}</td>
         `;
         tbody.appendChild(tr);
@@ -2004,7 +2102,7 @@
         item.innerHTML = `
           <div class="modal-kit-icon ${colorClass}">${imgTag}</div>
           <div class="modal-kit-name">${getKitNameHtml(kit)}</div>
-          <div class="modal-kit-tier ${colorClass}">${tier}</div>
+          <div class="modal-kit-tier ${colorClass}">${escapeHtml(tier)}</div>
           <div class="modal-kit-points">+${kitScore} pts</div>
         `;
         kitsContainer.appendChild(item);
@@ -2522,6 +2620,7 @@
     let skinReqId = 0;
     let activePoseName = 'idle';
     let poseReturnAt = 0;
+    let last3Frame = 0;
     const rad = d => d * Math.PI / 180;
 
     const MODEL_CENTER_Y = 16;
@@ -2867,3 +2966,7 @@
   </script>
 </body>
 </html>
+
+
+
+回答が完了しました

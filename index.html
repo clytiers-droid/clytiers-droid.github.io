@@ -206,8 +206,11 @@
        Enlarge only these two images without changing the icon frame or layout. */
     .kit-composite-wrap.kit-icon-spear .kit-image-main,
     .kit-composite-wrap.kit-icon-cart .kit-image-main {
-      transform: scale(1.18);
+      /* These assets have unusually large transparent margins / thin silhouettes.
+         Enlarge their visible artwork while keeping the existing icon frame. */
+      transform: scale(1.5);
       transform-origin: center;
+      image-rendering: pixelated;
     }
     .kit-composite-wrap .kit-image-sub {
       position: absolute;

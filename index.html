@@ -1361,7 +1361,6 @@
     };
 
     const NEW_KIT_IMAGE_MAP = {
-      // Crystal's new-style asset is explicitly pinned to the uploaded file.
       CRYSTAL: 'IMG_8786.png',
       POT: 'IMG_8796.png',
       MACE: 'IMG_8800.png',
@@ -1391,14 +1390,7 @@
     function resolveKitImageFile(kitName, style = currentIconStyle) {
       const key = normalizeKitKey(kitName);
       const map = style === 'old' ? OLD_KIT_IMAGE_MAP : NEW_KIT_IMAGE_MAP;
-
-      // Always use the uploaded new Crystal asset in new-style mode.
-      // Keep the old-style fallback behavior for every other competition.
-      if (key === 'CRYSTAL' && style !== 'old') return 'IMG_8786.png';
-
-      return map[key]
-        || (style === 'old' ? NEW_KIT_IMAGE_MAP[key] : OLD_KIT_IMAGE_MAP[key])
-        || '';
+      return map[key] || (style === 'old' ? NEW_KIT_IMAGE_MAP[key] : OLD_KIT_IMAGE_MAP[key]) || '';
     }
 
     function getKitImageTag(kitName, context = 'tier') {
@@ -1415,7 +1407,7 @@
         : 'kit-composite-wrap';
 
       const mainImage = mainFile
-        ? `<img class="kit-image-main" src="./${mainFile}" alt="${escapeHtml(parts.base)}" loading="eager" onerror="this.style.display='none';this.insertAdjacentHTML('afterend','<span class=\\\"kit-icon-fallback\\\">${escapeHtml(parts.base.slice(0, 2) || '?')}</span>')">`
+        ? `<img class="kit-image-main" src="./${mainFile}" alt="${escapeHtml(parts.base)}">`
         : `<span class="kit-icon-fallback">${escapeHtml(parts.base.slice(0, 2) || '?')}</span>`;
 
       const subImage = subFile
@@ -1731,9 +1723,6 @@
 
         const reservedCompetitionFields = new Set([
           'mcid', 'player', 'country', 'skin', 'discordid',
-          // Account metadata, not a competition. normalizeHeaderKey also
-          // catches has_pass / has-pass / hasPass as the same key.
-          'haspass',
           // Backward-compatible metadata aliases used by the existing site.
           'uuid', 'name', 'username', 'id', 'rawid', 'isuuid',
           'kits', 'rawskin', 'skinnote'

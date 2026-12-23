@@ -154,6 +154,25 @@
       min-width: 0;
       margin-left: auto;
     }
+    /* OVERALLの競技アイコンが1行に収まらない場合は、2行に均等配置する */
+    .kit-tier-list.kit-tier-list-two-row {
+      display: grid;
+      grid-template-columns: repeat(var(--tier-grid-cols), 44px);
+      grid-auto-flow: row;
+      justify-content: end;
+      align-items: start;
+      column-gap: 7px;
+      row-gap: 7px;
+    }
+    .kit-name-base,
+    .kit-name-sub {
+      display: block;
+      white-space: nowrap;
+      word-break: keep-all;
+      overflow-wrap: normal;
+      text-align: center;
+    }
+    .kit-name-sub { font-size: 0.9em; line-height: 1.15; }
     .kit-tier-item {
       display: inline-flex;
       flex: 0 0 44px;
@@ -395,6 +414,11 @@
         width: 100%;
         max-width: none;
         margin-left: auto;
+      }
+      .kit-tier-list.kit-tier-list-two-row {
+        grid-template-columns: repeat(var(--tier-grid-cols), 36px);
+        column-gap: 5px;
+        row-gap: 6px;
       }
       .kit-tier-item {
         flex: 0 0 36px;
@@ -1403,7 +1427,9 @@
     function getKitNameHtml(kitName) {
       const parts = splitKitName(kitName);
       if (!parts.subMode) return escapeHtml(parts.base);
-      return `<span>VANILLA</span><small>(${escapeHtml(parts.subMode)})</small>`;
+      // Keep the base kit name intact; place the sub-mode on its own line.
+      // This prevents narrow layouts from splitting words such as DRAIN.
+      return `<span class="kit-name-base">VANILLA</span><small class="kit-name-sub">(${escapeHtml(parts.subMode)})</small>`;
     }
 
     const OLD_KIT_IMAGE_MAP = {
@@ -2045,7 +2071,16 @@
             `);
           }
         }
-        kitBadges = `<div class="kit-tier-list">${kitTierItems.join('')}</div>`;
+        // 1行に収まらない場合だけ2行化する。偶数は半分ずつ、奇数は1行目を1個多くする。
+        // 例: 8件=4+4、7件=4+3、9件=5+4。
+        const tierItemCount = kitTierItems.length;
+        const isNarrowTierLayout = window.matchMedia('(max-width: 640px)').matches;
+        const tierItemsPerRow = isNarrowTierLayout ? 8 : 6;
+        const needsTwoRows = activeKitFilter === 'OVERALL' && tierItemCount > tierItemsPerRow;
+        const tierGridColumns = Math.ceil(tierItemCount / 2);
+        const tierListClass = needsTwoRows ? 'kit-tier-list kit-tier-list-two-row' : 'kit-tier-list';
+        const tierGridStyle = needsTwoRows ? ` style="--tier-grid-cols:${tierGridColumns}"` : '';
+        kitBadges = `<div class="${tierListClass}"${tierGridStyle}>${kitTierItems.join('')}</div>`;
 
         if (activeKitFilter !== 'OVERALL') {
           const tier = p.kits ? p.kits[activeKitFilter] : '';

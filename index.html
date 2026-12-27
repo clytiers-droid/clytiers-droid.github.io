@@ -536,7 +536,7 @@
 
     /* 3Dスキン表示 */
     #skin3d canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
-    #player-modal > .player-modal-panel { max-width:760px; max-height:92vh; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:rgba(168,85,247,.65) rgba(18,9,36,.5); }
+    #player-modal > .player-modal-panel { max-width:1120px; max-height:92vh; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:rgba(168,85,247,.65) rgba(18,9,36,.5); }
     #modal-name { white-space:normal; overflow-wrap:anywhere; word-break:break-word; line-height:1.2; max-width:100%; }
     .modal-profile-header { display:grid; grid-template-columns:116px minmax(0,1fr); align-items:center; gap:18px; }
     .modal-profile-info { min-width:0; }
@@ -558,6 +558,13 @@
     .modal-kit-name { max-width:100%; color:#cbd5e1; font:700 9px 'Orbitron',sans-serif; text-align:center; overflow-wrap:anywhere; }
     .modal-kit-tier { min-width:42px; padding:2px 6px; border-radius:5px; font:800 10px 'JetBrains Mono',monospace; text-align:center; white-space:nowrap; }
     .modal-kit-points { color:#a78bfa; font:700 9px 'JetBrains Mono',monospace; white-space:nowrap; }
+    .modal-kits-history-layout { display:grid; grid-template-columns:minmax(300px, 1fr) minmax(420px, 1.15fr); align-items:start; gap:16px; }
+    .modal-kits-history-layout .modal-kits-grid { max-height:360px; }
+    .modal-kits-history-layout .tier-history-panel { margin-top:0; min-width:0; }
+    @media(max-width:900px) {
+      .modal-kits-history-layout { grid-template-columns:minmax(0,1fr); }
+      .modal-kits-history-layout .tier-history-panel { grid-row:2; }
+    }
     .modal-kit-item { cursor:pointer; font:inherit; color:inherit; }
     .modal-kit-item.is-history-active { border-color:rgba(192,132,252,.95); box-shadow:0 0 0 2px rgba(168,85,247,.2),0 8px 22px rgba(139,92,246,.2); }
     .tier-history-panel { margin-top:16px; padding:14px; border:1px solid rgba(139,92,246,.35); border-radius:14px; background:linear-gradient(145deg,rgba(18,12,35,.96),rgba(9,12,24,.96)); }
@@ -914,29 +921,23 @@
         <div class="modal-overall-points">0<small>POINTS</small></div>
       </div>
 
-      <!-- ポーズ切り替え（3D表示のときだけ表示） -->
-      <div id="pose-buttons" class="hidden mb-3">
-        <div class="flex gap-1.5">
-          <button class="pose-btn flex-1 text-[11px] font-orbitron py-1.5 rounded bg-brand-dark border border-brand-border text-gray-300" data-pose="idle" data-i18n="pose_idle" onclick="setPose('idle')">待機</button>
-          <button class="pose-btn flex-1 text-[11px] font-orbitron py-1.5 rounded bg-brand-dark border border-brand-border text-gray-300" data-pose="guard" data-i18n="pose_guard" onclick="setPose('guard')">構え</button>
-          <button class="pose-btn flex-1 text-[11px] font-orbitron py-1.5 rounded bg-brand-dark border border-brand-border text-gray-300" data-pose="walk" data-i18n="pose_walk" onclick="setPose('walk')">歩行</button>
-          <button class="pose-btn flex-1 text-[11px] font-orbitron py-1.5 rounded bg-brand-dark border border-brand-border text-gray-300" data-pose="swing" data-i18n="pose_swing" onclick="setPose('swing')">攻撃</button>
-        </div>
-      </div>
+      <div id="pose-buttons" class="hidden" aria-hidden="true"></div>
 
-      <h4 class="text-xs font-bold font-orbitron text-gray-300 mb-2 uppercase flex items-center gap-2 mt-2">
+<h4 class="text-xs font-bold font-orbitron text-gray-300 mb-2 uppercase flex items-center gap-2 mt-2">
         <i class="fa-solid fa-layer-group text-brand-purple"></i> <span data-i18n="modal_kits_title">Kit Tier Breakdown & Points</span>
       </h4>
-      <div id="modal-kits" class="modal-kits-grid">
-        <!-- Dynamic -->
-      </div>
-      <section id="tier-history-panel" class="tier-history-panel hidden" aria-live="polite">
+      <div class="modal-kits-history-layout">
+        <div id="modal-kits" class="modal-kits-grid">
+          <!-- Dynamic -->
+        </div>
+        <section id="tier-history-panel" class="tier-history-panel hidden" aria-live="polite">
         <div class="flex items-center justify-between gap-3 mb-3">
           <h5 id="tier-history-title" class="text-xs font-bold font-orbitron text-white">TIER HISTORY</h5>
           <span id="tier-history-count" class="text-[10px] text-gray-400 font-mono"></span>
         </div>
-        <div id="tier-history-content"></div>
-      </section>
+          <div id="tier-history-content"></div>
+        </section>
+      </div>
     </div>
   </div>
 
@@ -2246,9 +2247,9 @@
         return;
       }
 
-      const left = 54, right = 24, top = 18, bottom = 38, rowGap = 28;
+      const left = 48, right = 28, top = 12, bottom = 30, rowGap = 15;
       const plotHeight = rowGap * (tierOrder.length - 1);
-      const plotWidth = Math.max(360, (validHistory.length - 1) * 76);
+      const plotWidth = Math.max(420, (validHistory.length - 1) * 150);
       const width = left + plotWidth + right;
       const height = top + plotHeight + bottom;
       const xAt = index => left + (validHistory.length <= 1 ? plotWidth / 2 : index * plotWidth / (validHistory.length - 1));
@@ -3079,7 +3080,10 @@
       box.classList.remove("hidden");
       poseBar.classList.remove("hidden");
       resize3D();
-      if (reset) setPose("idle");
+      if (reset) {
+        const randomPoses = ["idle", "guard", "walk", "swing"];
+        setPose(randomPoses[Math.floor(Math.random() * randomPoses.length)]);
+      }
     }
 
     async function show3DSkin(player) {

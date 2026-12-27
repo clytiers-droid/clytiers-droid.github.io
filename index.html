@@ -608,22 +608,16 @@
     .tier-history-line { fill:none; stroke:#b794ff; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; filter:drop-shadow(0 0 5px rgba(168,85,247,.55)); }
     .tier-history-column { cursor:crosshair; outline:none; }
     .tier-history-hit { fill:transparent; stroke:none; pointer-events:all; }
-    .tier-history-column:hover .tier-history-hit,
-    .tier-history-column:focus .tier-history-hit { fill:url(#tierHistoryColumnGlow); }
+    .tier-history-column:hover .tier-history-hit { fill:url(#tierHistoryColumnGlow); }
     .tier-history-cursor { stroke:rgba(229,206,255,.98); stroke-width:1.8; opacity:0; pointer-events:none; filter:drop-shadow(0 0 4px rgba(192,132,252,.95)); }
-    .tier-history-column:hover .tier-history-cursor,
-    .tier-history-column:focus .tier-history-cursor { opacity:1; }
+    .tier-history-column:hover .tier-history-cursor { opacity:1; }
     .tier-history-point { fill:#f4eaff; stroke:#a78bfa; stroke-width:2.5; pointer-events:none; filter:drop-shadow(0 0 5px rgba(192,132,252,.9)); }
     .tier-history-particle { fill:#e9d5ff; opacity:0; pointer-events:none; filter:url(#tierHistoryParticleGlow); transform-box:fill-box; transform-origin:center; }
-    .tier-history-column:hover .tier-history-particle,
-    .tier-history-column:focus .tier-history-particle { opacity:.95; animation:tierParticleFloat 1.8s ease-in-out infinite alternate; }
-    .tier-history-column:hover .tier-history-particle:nth-child(2n),
-    .tier-history-column:focus .tier-history-particle:nth-child(2n) { animation-delay:-.65s; }
-    .tier-history-column:hover .tier-history-particle:nth-child(3n),
-    .tier-history-column:focus .tier-history-particle:nth-child(3n) { animation-delay:-1.1s; }
+    .tier-history-column:hover .tier-history-particle { opacity:.95; animation:tierParticleFloat 1.8s ease-in-out infinite alternate; }
+    .tier-history-column:hover .tier-history-particle:nth-child(2n) { animation-delay:-.65s; }
+    .tier-history-column:hover .tier-history-particle:nth-child(3n) { animation-delay:-1.1s; }
     .tier-history-tooltip { opacity:0; pointer-events:none; transition:opacity .16s ease; }
-    .tier-history-column:hover .tier-history-tooltip,
-    .tier-history-column:focus .tier-history-tooltip { opacity:1; }
+    .tier-history-column:hover .tier-history-tooltip { opacity:1; }
     .tier-history-tooltip-bg { fill:rgba(24,13,42,.96); stroke:rgba(192,132,252,.8); stroke-width:1; filter:drop-shadow(0 3px 10px rgba(0,0,0,.55)); }
     .tier-history-tooltip-text { fill:#f3e8ff; font:700 10px 'JetBrains Mono',monospace; }
     @keyframes tierParticleFloat { from { transform:translateY(0) scale(.75); opacity:.45; } to { transform:translateY(-8px) scale(1.2); opacity:1; } }
@@ -2306,10 +2300,13 @@
 
       const left = 48, right = 28, top = 14, bottom = 28, rowGap = 13;
       const plotHeight = rowGap * (tierOrder.length - 1);
-      const plotWidth = Math.max(520, (validHistory.length - 1) * 160);
+      // Each result gets one evenly-sized timeline column with the point centered in it.
+      // This leaves equal breathing room before the first and after the last record.
+      const plotWidth = Math.max(520, validHistory.length * 160);
+      const columnWidth = plotWidth / validHistory.length;
       const width = left + plotWidth + right;
       const height = top + plotHeight + bottom;
-      const xAt = index => left + (validHistory.length <= 1 ? plotWidth / 2 : index * plotWidth / (validHistory.length - 1));
+      const xAt = index => left + (index + 0.5) * columnWidth;
       const yAt = tier => top + yForTier(tier) * rowGap;
       const grid = tierOrder.map((tier, index) => {
         const y = top + index * rowGap;
@@ -2320,18 +2317,17 @@
       const polyline = points.map(point => `${point.x},${point.y}`).join(' ');
       const pointMarkup = points.map((point, index) => {
         const tooltip = `${point.score} / ${point.tier}`;
-        const previousX = index === 0 ? left : (points[index - 1].x + point.x) / 2;
-        const nextX = index === points.length - 1 ? left + plotWidth : (point.x + points[index + 1].x) / 2;
-        const hitX = index === 0 && points.length === 1 ? point.x - 60 : previousX;
-        const hitWidth = index === 0 && points.length === 1 ? 120 : Math.max(1, nextX - hitX);
+        // Hover hit-zone is centered on the record's timeline column (not shifted inward at edges).
+        const hitWidth = columnWidth;
+        const hitX = point.x - columnWidth / 2;
         const tipX = Math.max(left + 4, Math.min(point.x + 13, left + plotWidth - 112));
         const tipY = Math.max(top + 2, Math.min(point.y - 34, top + plotHeight - 30));
         const particleMarkup = [
           [-15,-17,2.1], [13,-25,1.7], [-22,8,1.5], [21,13,2.0], [-7,27,1.4], [7,-39,1.3], [28,-8,1.2], [-29,-5,1.1]
         ].map(([dx,dy,r], particleIndex) =>
-          `<circle class="tier-history-particle" cx="${point.x + dx}" cy="${Math.max(top, Math.min(top + plotHeight, point.y + dy))}" r="${r}" style="animation-delay:${-(particleIndex * .17).toFixed(2)}s"/>`
+          `<circle class="tier-history-particle" cx="${Math.max(left + 4, Math.min(left + plotWidth - 4, point.x + dx))}" cy="${Math.max(top + 3, Math.min(top + plotHeight - 3, point.y + dy))}" r="${r}" style="animation-delay:${-(particleIndex * .17).toFixed(2)}s"/>`
         ).join('');
-        return `<g class="tier-history-column" tabindex="0" role="img" aria-label="${escapeHtml(tooltip)}"><title>${escapeHtml(tooltip)}</title><rect class="tier-history-hit" x="${hitX}" y="${top - 5}" width="${hitWidth}" height="${plotHeight + 10}" fill="transparent" pointer-events="all"/><line class="tier-history-cursor" x1="${point.x}" y1="${top - 5}" x2="${point.x}" y2="${top + plotHeight + 5}"/>${particleMarkup}<circle class="tier-history-point" cx="${point.x}" cy="${point.y}" r="5"/><g class="tier-history-tooltip"><rect class="tier-history-tooltip-bg" x="${tipX}" y="${tipY}" width="98" height="25" rx="6"/><text class="tier-history-tooltip-text" x="${tipX + 49}" y="${tipY + 16}" text-anchor="middle">${escapeHtml(tooltip)}</text></g><text class="tier-history-axis" x="${point.x}" y="${height - 13}" text-anchor="middle">${point.index + 1}</text></g>`;
+        return `<g class="tier-history-column" tabindex="0" role="img" aria-label="${escapeHtml(tooltip)}"><rect class="tier-history-hit" x="${hitX}" y="${top - 5}" width="${hitWidth}" height="${plotHeight + 10}" fill="transparent" pointer-events="all" clip-path="url(#tierHistoryPlotClip)"/><line class="tier-history-cursor" x1="${point.x}" y1="${top - 5}" x2="${point.x}" y2="${top + plotHeight + 5}"/>${particleMarkup}<circle class="tier-history-point" cx="${point.x}" cy="${point.y}" r="5"/><g class="tier-history-tooltip"><rect class="tier-history-tooltip-bg" x="${tipX}" y="${tipY}" width="98" height="25" rx="6"/><text class="tier-history-tooltip-text" x="${tipX + 49}" y="${tipY + 16}" text-anchor="middle">${escapeHtml(tooltip)}</text></g><text class="tier-history-axis" x="${point.x}" y="${height - 13}" text-anchor="middle">${point.index + 1}</text></g>`;
       }).join('');
       content.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-2 mb-2 text-[10px] text-gray-400 font-mono">
@@ -2340,6 +2336,7 @@
         <div class="tier-history-scroll">
           <svg class="tier-history-svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${escapeHtml(kit)} のTier成長履歴">
             <defs>
+              <clipPath id="tierHistoryPlotClip"><rect x="${left}" y="${top - 5}" width="${plotWidth}" height="${plotHeight + 10}"/></clipPath>
               <linearGradient id="tierHistoryColumnGlow" x1="0%" y1="0%" x2="100%" y2="0%">
                 <stop offset="0%" stop-color="#8b5cf6" stop-opacity="0"/>
                 <stop offset="22%" stop-color="#8b5cf6" stop-opacity=".09"/>

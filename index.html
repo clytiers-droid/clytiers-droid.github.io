@@ -558,6 +558,17 @@
     .modal-kit-name { max-width:100%; color:#cbd5e1; font:700 9px 'Orbitron',sans-serif; text-align:center; overflow-wrap:anywhere; }
     .modal-kit-tier { min-width:42px; padding:2px 6px; border-radius:5px; font:800 10px 'JetBrains Mono',monospace; text-align:center; white-space:nowrap; }
     .modal-kit-points { color:#a78bfa; font:700 9px 'JetBrains Mono',monospace; white-space:nowrap; }
+    .modal-kit-item { cursor:pointer; font:inherit; color:inherit; }
+    .modal-kit-item.is-history-active { border-color:rgba(192,132,252,.95); box-shadow:0 0 0 2px rgba(168,85,247,.2),0 8px 22px rgba(139,92,246,.2); }
+    .tier-history-panel { margin-top:16px; padding:14px; border:1px solid rgba(139,92,246,.35); border-radius:14px; background:linear-gradient(145deg,rgba(18,12,35,.96),rgba(9,12,24,.96)); }
+    .tier-history-scroll { width:100%; overflow-x:auto; overflow-y:hidden; scrollbar-width:thin; scrollbar-color:rgba(168,85,247,.65) rgba(18,9,36,.5); }
+    .tier-history-svg { display:block; height:auto; min-width:100%; }
+    .tier-history-empty { padding:22px 10px; text-align:center; color:#fbbf24; font:700 12px 'JetBrains Mono',monospace; }
+    .tier-history-axis { fill:#aeb8cc; font:10px 'JetBrains Mono',monospace; }
+    .tier-history-grid { stroke:rgba(148,163,184,.22); stroke-width:1; }
+    .tier-history-line { fill:none; stroke:#a78bfa; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; }
+    .tier-history-point { fill:#e9d5ff; stroke:#8b5cf6; stroke-width:2.5; cursor:help; }
+    .tier-history-point:hover { fill:#fbbf24; stroke:#fff; r:7; }
     .pose-btn.is-active { background:linear-gradient(135deg,#8b5cf6,#6d28d9); border-color:rgba(216,180,254,.8); color:#fff; box-shadow:0 0 13px rgba(139,92,246,.32); }
     @media(max-width:520px) {
       #player-modal { padding:8px; }
@@ -919,6 +930,13 @@
       <div id="modal-kits" class="modal-kits-grid">
         <!-- Dynamic -->
       </div>
+      <section id="tier-history-panel" class="tier-history-panel hidden" aria-live="polite">
+        <div class="flex items-center justify-between gap-3 mb-3">
+          <h5 id="tier-history-title" class="text-xs font-bold font-orbitron text-white">TIER HISTORY</h5>
+          <span id="tier-history-count" class="text-[10px] text-gray-400 font-mono"></span>
+        </div>
+        <div id="tier-history-content"></div>
+      </section>
     </div>
   </div>
 
@@ -1404,12 +1422,34 @@
         .replace(/\s*\)\s*/g, ')');
     }
 
-    // GAS の TRUE/FALSE や boolean 値は Tier ではないため、競技データにしない。
+    // Botの履歴形式 "0-4(LT3),1-4(LT3)" を解析する。
+    // 旧形式の単独Tierもそのまま受け付け、履歴がない場合は空配列にする。
+    function parseTierHistoryValue(rawValue) {
+      if (rawValue === undefined || rawValue === null || typeof rawValue === 'boolean') {
+        return { latestTier: '', history: [] };
+      }
+      const raw = String(rawValue).trim();
+      if (!raw || raw.toUpperCase() === 'TRUE' || raw.toUpperCase() === 'FALSE') {
+        return { latestTier: '', history: [] };
+      }
+      const history = [];
+      for (const part of raw.split(',')) {
+        const token = part.trim();
+        const match = token.match(/^(.+?)\s*\(\s*((?:HT|MT|LT)[1-5])\s*\)$/i);
+        if (match) {
+          history.push({ score: match[1].trim(), tier: match[2].toUpperCase() });
+        }
+      }
+      if (history.length) {
+        return { latestTier: history[history.length - 1].tier, history };
+      }
+      const legacyTier = raw.toUpperCase();
+      return { latestTier: /^(?:HT|MT|LT)[1-5]$/.test(legacyTier) ? legacyTier : '', history: [] };
+    }
+
+    // 一覧・ランキングで使うTierは常に履歴の最後（最新）に統一する。
     function normalizeTierValue(rawValue) {
-      if (rawValue === undefined || rawValue === null || typeof rawValue === 'boolean') return '';
-      const value = String(rawValue).trim().toUpperCase();
-      if (!value || value === 'TRUE' || value === 'FALSE') return '';
-      return value;
+      return parseTierHistoryValue(rawValue).latestTier;
     }
 
     function escapeHtml(value) {
@@ -1877,6 +1917,7 @@
         playersData = rawData.map(record => {
           const p = record && typeof record === 'object' ? record : {};
           const normalizedKits = {};
+          const normalizedKitHistories = {};
           let skinFromKits = '';
 
           const nestedKits = p.kits && typeof p.kits === 'object'
@@ -1895,7 +1936,9 @@
 
               const kitKey = normalizeKitKey(rawKey);
               if (!kitKey) continue;
-              normalizedKits[kitKey] = normalizeTierValue(rawValue);
+              const parsedTier = parseTierHistoryValue(rawValue);
+              normalizedKits[kitKey] = parsedTier.latestTier;
+              if (parsedTier.history.length) normalizedKitHistories[kitKey] = parsedTier.history;
             }
           }
 
@@ -1908,12 +1951,12 @@
 
             const kitKey = normalizeKitKey(rawKey);
             if (!kitKey) continue;
-            const value = normalizeTierValue(rawValue);
+            const parsedTier = parseTierHistoryValue(rawValue);
+            const value = parsedTier.latestTier;
             if (!value) continue;
 
-            if (!(kitKey in normalizedKits) || value !== '') {
-              normalizedKits[kitKey] = value;
-            }
+            normalizedKits[kitKey] = value;
+            if (parsedTier.history.length) normalizedKitHistories[kitKey] = parsedTier.history;
           }
 
           const mcidValue = readPlayerField(p, ['mcid']);
@@ -1942,7 +1985,8 @@
             skin,
             rawSkin: rawSkin ? String(rawSkin) : '',
             skinNote,
-            kits: normalizedKits
+            kits: normalizedKits,
+            kitHistories: normalizedKitHistories
           };
         });
 
@@ -2153,20 +2197,85 @@
         const colorClass = getTierColorClass(tier);
         const imgTag = getKitImageTag(kit);
         const kitScore = getTierScoreValue(tier);
-        const item = document.createElement('div');
+        const item = document.createElement('button');
+        item.type = 'button';
         item.className = 'modal-kit-item';
         item.dataset.kit = kit;
+        item.setAttribute('aria-label', `${kit} ${tier} のTier履歴を表示`);
         item.innerHTML = `
           <div class="modal-kit-icon ${colorClass}">${imgTag}</div>
           <div class="modal-kit-name">${getKitNameHtml(kit)}</div>
           <div class="modal-kit-tier ${colorClass}">${escapeHtml(tier)}</div>
           <div class="modal-kit-points">+${kitScore} pts</div>
         `;
+        item.addEventListener('click', () => renderTierHistoryChart(player, kit, item));
         kitsContainer.appendChild(item);
       }
+      const historyPanel = document.getElementById('tier-history-panel');
+      historyPanel.classList.add('hidden');
+      document.getElementById('tier-history-content').innerHTML = '';
+      document.getElementById('tier-history-count').textContent = '';
 
       document.getElementById('player-modal').classList.remove('hidden');
       show3DSkin(player);
+    }
+
+    function renderTierHistoryChart(player, kit, selectedButton) {
+      const panel = document.getElementById('tier-history-panel');
+      const content = document.getElementById('tier-history-content');
+      const history = player && player.kitHistories && Array.isArray(player.kitHistories[kit])
+        ? player.kitHistories[kit] : [];
+      document.querySelectorAll('#modal-kits .modal-kit-item').forEach(button => {
+        button.classList.toggle('is-history-active', button === selectedButton);
+      });
+      document.getElementById('tier-history-title').textContent = `${kit} — TIER HISTORY`;
+      panel.classList.remove('hidden');
+
+      if (!history.length) {
+        document.getElementById('tier-history-count').textContent = '';
+        content.innerHTML = '<div class="tier-history-empty">スコアが保存されていません</div>';
+        return;
+      }
+
+      const tierOrder = ['HT1','MT1','LT1','HT2','MT2','LT2','HT3','MT3','LT3','HT4','MT4','LT4','HT5','MT5','LT5'];
+      const yForTier = tier => tierOrder.indexOf(String(tier || '').toUpperCase());
+      const validHistory = history.filter(entry => yForTier(entry.tier) >= 0);
+      if (!validHistory.length) {
+        document.getElementById('tier-history-count').textContent = '';
+        content.innerHTML = '<div class="tier-history-empty">スコアが保存されていません</div>';
+        return;
+      }
+
+      const left = 54, right = 24, top = 18, bottom = 38, rowGap = 28;
+      const plotHeight = rowGap * (tierOrder.length - 1);
+      const plotWidth = Math.max(360, (validHistory.length - 1) * 76);
+      const width = left + plotWidth + right;
+      const height = top + plotHeight + bottom;
+      const xAt = index => left + (validHistory.length <= 1 ? plotWidth / 2 : index * plotWidth / (validHistory.length - 1));
+      const yAt = tier => top + yForTier(tier) * rowGap;
+      const grid = tierOrder.map((tier, index) => {
+        const y = top + index * rowGap;
+        return `<line class="tier-history-grid" x1="${left}" y1="${y}" x2="${left + plotWidth}" y2="${y}" />` +
+          `<text class="tier-history-axis" x="${left - 9}" y="${y + 3}" text-anchor="end">${tier}</text>`;
+      }).join('');
+      const points = validHistory.map((entry, index) => ({ ...entry, x: xAt(index), y: yAt(entry.tier), index }));
+      const polyline = points.map(point => `${point.x},${point.y}`).join(' ');
+      const pointMarkup = points.map(point => {
+        const tooltip = `${point.score} / ${point.tier}`;
+        return `<g><title>${escapeHtml(tooltip)}</title><circle class="tier-history-point" cx="${point.x}" cy="${point.y}" r="5" tabindex="0" role="img" aria-label="${escapeHtml(tooltip)}"><title>${escapeHtml(tooltip)}</title></circle><text class="tier-history-axis" x="${point.x}" y="${height - 13}" text-anchor="middle">${point.index + 1}</text></g>`;
+      }).join('');
+      content.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2 text-[10px] text-gray-400 font-mono">
+          <span>上：HT1 / 下：LT5</span><span>横軸：取得回数</span>
+        </div>
+        <div class="tier-history-scroll">
+          <svg class="tier-history-svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${escapeHtml(kit)} のTier成長履歴">
+            ${grid}<polyline class="tier-history-line" points="${polyline}" />${pointMarkup}
+          </svg>
+        </div>
+        <div class="text-[10px] text-gray-500 font-mono mt-2">点にマウスを合わせると対戦結果とTierを確認できます。</div>
+      `;
+      document.getElementById('tier-history-count').textContent = `${validHistory.length} RECORDS`;
     }
 
     function closeModal() {

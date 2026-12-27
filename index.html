@@ -548,16 +548,16 @@
     }
     .modal-detail-left { min-width:0; display:flex; flex-direction:column; gap:12px; }
     .modal-profile-header {
-      display:grid; grid-template-columns:90px minmax(0,max-content);
-      align-items:center; gap:12px; padding:12px 14px!important;
-      width:fit-content; max-width:100%; min-height:164px; max-height:none;
-      overflow:hidden;
+      display:grid; grid-template-columns:96px minmax(0,1fr);
+      align-items:center; gap:14px; padding:16px 18px!important;
+      width:100%; max-width:none; min-height:188px; max-height:none;
+      overflow:visible;
     }
-    .modal-profile-skin { width:88px!important; height:132px!important; flex-shrink:0; }
+    .modal-profile-skin { width:92px!important; height:144px!important; flex-shrink:0; }
     .modal-profile-info { margin-top:0!important; min-width:0; max-width:100%; }
     #modal-name { white-space:normal; overflow-wrap:anywhere; word-break:normal; line-height:1.2; max-width:100%; }
     .modal-overall-banner {
-      width:100%; max-width:420px; display:grid;
+      width:100%; max-width:none; display:grid;
       grid-template-columns:56px minmax(0,1fr) auto; align-items:center;
       gap:9px; min-height:58px; padding:6px 10px 6px 6px; margin:0;
       overflow:hidden; border:2px solid rgba(139,92,246,.55); border-radius:17px;
@@ -587,30 +587,57 @@
     .modal-kit-points { color:#a78bfa; font:700 9px 'JetBrains Mono',monospace; white-space:nowrap; }
     .modal-kit-item { cursor:pointer; font:inherit; color:inherit; }
     .modal-kit-item.is-history-active { border-color:rgba(192,132,252,.95); box-shadow:0 0 0 2px rgba(168,85,247,.2),0 8px 22px rgba(139,92,246,.2); }
-    .tier-history-panel { min-width:0; width:100%; margin:0; padding:14px; border:1px solid rgba(139,92,246,.35); border-radius:14px; background:linear-gradient(145deg,rgba(18,12,35,.96),rgba(9,12,24,.96)); }
+    .tier-history-panel {
+      min-width:0; width:100%; min-height:100%; margin:0; padding:18px;
+      border:1px solid rgba(168,85,247,.34); border-radius:16px;
+      background:
+        radial-gradient(ellipse at 50% 42%, rgba(112,58,177,.22) 0%, rgba(72,38,112,.15) 34%, rgba(24,15,40,.78) 68%, rgba(6,5,13,.98) 100%),
+        linear-gradient(145deg,rgba(18,12,35,.96),rgba(6,6,15,.99));
+      box-shadow:inset 0 0 46px rgba(139,92,246,.075),0 10px 32px rgba(0,0,0,.22);
+      position:relative; overflow:hidden;
+    }
+    .tier-history-panel:before { content:""; position:absolute; inset:0; pointer-events:none; border-radius:inherit; background:radial-gradient(ellipse at 50% 0%,rgba(168,85,247,.10),transparent 58%); }
+    .tier-history-panel > * { position:relative; z-index:1; }
     .tier-history-scroll { width:100%; overflow-x:auto; overflow-y:hidden; scrollbar-width:thin; scrollbar-color:rgba(168,85,247,.65) rgba(18,9,36,.5); }
-    .tier-history-svg { display:block; height:auto; min-width:100%; }
-    .tier-history-empty { padding:22px 10px; text-align:center; color:#fbbf24; font:700 12px 'JetBrains Mono',monospace; }
-    .tier-history-axis { fill:#aeb8cc; font:10px 'JetBrains Mono',monospace; }
-    .tier-history-grid { stroke:rgba(148,163,184,.22); stroke-width:1; }
-    .tier-history-line { fill:none; stroke:#a78bfa; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; }
-    .tier-history-column { cursor:crosshair; }
-    .tier-history-hit { fill:rgba(0,0,0,0); stroke:none; pointer-events:all; }
-    .tier-history-column:hover .tier-history-hit { fill:rgba(167,139,250,.12); }
-    .tier-history-cursor { stroke:rgba(216,180,254,.95); stroke-width:1.5; stroke-dasharray:4 3; opacity:0; pointer-events:none; }
-    .tier-history-column:hover .tier-history-cursor { opacity:1; }
-    .tier-history-point { fill:#e9d5ff; stroke:#8b5cf6; stroke-width:2.5; pointer-events:none; }
+    .tier-history-svg { display:block; height:auto; min-width:100%; overflow:visible; }
+    .tier-history-empty { min-height:390px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:11px; padding:30px 18px; text-align:center; color:#eee5ff; font:700 14px 'JetBrains Mono',monospace; text-shadow:0 0 18px rgba(168,85,247,.24); }
+    .tier-history-empty:before { content:"✦"; color:#c4a3ff; font-size:30px; line-height:1; filter:drop-shadow(0 0 12px rgba(168,85,247,.9)); }
+    .tier-history-empty small { color:#9f91b9; font:500 10px 'JetBrains Mono',monospace; }
+    .tier-history-axis { fill:#b9b1ca; font:10px 'JetBrains Mono',monospace; }
+    .tier-history-grid { stroke:rgba(184,169,211,.20); stroke-width:1; }
+    .tier-history-line { fill:none; stroke:#b794ff; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; filter:drop-shadow(0 0 5px rgba(168,85,247,.55)); }
+    .tier-history-column { cursor:crosshair; outline:none; }
+    .tier-history-hit { fill:transparent; stroke:none; pointer-events:all; }
+    .tier-history-column:hover .tier-history-hit,
+    .tier-history-column:focus .tier-history-hit { fill:url(#tierHistoryColumnGlow); }
+    .tier-history-cursor { stroke:rgba(229,206,255,.98); stroke-width:1.8; opacity:0; pointer-events:none; filter:drop-shadow(0 0 4px rgba(192,132,252,.95)); }
+    .tier-history-column:hover .tier-history-cursor,
+    .tier-history-column:focus .tier-history-cursor { opacity:1; }
+    .tier-history-point { fill:#f4eaff; stroke:#a78bfa; stroke-width:2.5; pointer-events:none; filter:drop-shadow(0 0 5px rgba(192,132,252,.9)); }
+    .tier-history-particle { fill:#e9d5ff; opacity:0; pointer-events:none; filter:url(#tierHistoryParticleGlow); transform-box:fill-box; transform-origin:center; }
+    .tier-history-column:hover .tier-history-particle,
+    .tier-history-column:focus .tier-history-particle { opacity:.95; animation:tierParticleFloat 1.8s ease-in-out infinite alternate; }
+    .tier-history-column:hover .tier-history-particle:nth-child(2n),
+    .tier-history-column:focus .tier-history-particle:nth-child(2n) { animation-delay:-.65s; }
+    .tier-history-column:hover .tier-history-particle:nth-child(3n),
+    .tier-history-column:focus .tier-history-particle:nth-child(3n) { animation-delay:-1.1s; }
+    .tier-history-tooltip { opacity:0; pointer-events:none; transition:opacity .16s ease; }
+    .tier-history-column:hover .tier-history-tooltip,
+    .tier-history-column:focus .tier-history-tooltip { opacity:1; }
+    .tier-history-tooltip-bg { fill:rgba(24,13,42,.96); stroke:rgba(192,132,252,.8); stroke-width:1; filter:drop-shadow(0 3px 10px rgba(0,0,0,.55)); }
+    .tier-history-tooltip-text { fill:#f3e8ff; font:700 10px 'JetBrains Mono',monospace; }
+    @keyframes tierParticleFloat { from { transform:translateY(0) scale(.75); opacity:.45; } to { transform:translateY(-8px) scale(1.2); opacity:1; } }
     @media(max-width:980px) {
       .modal-detail-layout { grid-template-columns:minmax(0,1fr); }
       .modal-detail-left { width:100%; }
-      .modal-profile-header { width:fit-content; }
+      .modal-profile-header { width:100%; }
       .modal-overall-banner { max-width:440px; }
       .tier-history-panel { grid-row:2; }
     }
     @media(max-width:520px) {
       #player-modal { padding:8px; }
       #player-modal > .player-modal-panel { max-height:94vh; padding:14px; border-radius:17px; }
-      .modal-profile-header { grid-template-columns:78px minmax(0,1fr); gap:10px; padding:28px 10px 12px!important; min-height:150px; width:100%; }
+      .modal-profile-header { grid-template-columns:78px minmax(0,1fr); gap:10px; padding:28px 10px 14px!important; min-height:158px; width:100%; }
       .modal-profile-skin { width:76px!important; height:114px!important; }
       #modal-name { font-size:clamp(15px,4.5vw,21px); }
       .modal-overall-banner { grid-template-columns:46px minmax(0,1fr) auto; gap:6px; min-height:50px; padding:5px 7px 5px 5px; border-radius:12px; }
@@ -958,9 +985,9 @@
           <div id="modal-kits" class="modal-kits-grid"><!-- Dynamic --></div>
         </div>
 
-        <section id="tier-history-panel" class="tier-history-panel hidden" aria-live="polite">
+        <section id="tier-history-panel" class="tier-history-panel" aria-live="polite">
           <div class="flex items-center justify-between gap-3 mb-3">
-            <h5 id="tier-history-title" class="text-xs font-bold font-orbitron text-white">TIER HISTORY</h5>
+            <h5 id="tier-history-title" class="text-xs font-bold font-orbitron text-white tracking-wider">TIER HISTORY</h5>
             <span id="tier-history-count" class="text-[10px] text-gray-400 font-mono"></span>
           </div>
           <div id="tier-history-content"></div>
@@ -2241,8 +2268,9 @@
         kitsContainer.appendChild(item);
       }
       const historyPanel = document.getElementById('tier-history-panel');
-      historyPanel.classList.add('hidden');
-      document.getElementById('tier-history-content').innerHTML = '';
+      historyPanel.classList.remove('hidden');
+      document.getElementById('tier-history-title').textContent = 'TIER HISTORY';
+      document.getElementById('tier-history-content').innerHTML = '<div class="tier-history-empty">戦歴を見たい種目をクリックしてください<small>左側のTierカードを選択すると、ここに成長履歴が表示されます。</small></div>';
       document.getElementById('tier-history-count').textContent = '';
 
       document.getElementById('player-modal').classList.remove('hidden');
@@ -2294,9 +2322,16 @@
         const tooltip = `${point.score} / ${point.tier}`;
         const previousX = index === 0 ? left : (points[index - 1].x + point.x) / 2;
         const nextX = index === points.length - 1 ? left + plotWidth : (point.x + points[index + 1].x) / 2;
-        const hitX = index === 0 && points.length === 1 ? point.x - 52 : previousX;
-        const hitWidth = index === 0 && points.length === 1 ? 104 : Math.max(1, nextX - hitX);
-        return `<g class="tier-history-column"><title>${escapeHtml(tooltip)}</title><rect class="tier-history-hit" x="${hitX}" y="${top - 5}" width="${hitWidth}" height="${plotHeight + 10}"/><line class="tier-history-cursor" x1="${point.x}" y1="${top - 5}" x2="${point.x}" y2="${top + plotHeight + 5}"/><circle class="tier-history-point" cx="${point.x}" cy="${point.y}" r="5"/><text class="tier-history-axis" x="${point.x}" y="${height - 13}" text-anchor="middle">${point.index + 1}</text></g>`;
+        const hitX = index === 0 && points.length === 1 ? point.x - 60 : previousX;
+        const hitWidth = index === 0 && points.length === 1 ? 120 : Math.max(1, nextX - hitX);
+        const tipX = Math.max(left + 4, Math.min(point.x + 13, left + plotWidth - 112));
+        const tipY = Math.max(top + 2, Math.min(point.y - 34, top + plotHeight - 30));
+        const particleMarkup = [
+          [-15,-17,2.1], [13,-25,1.7], [-22,8,1.5], [21,13,2.0], [-7,27,1.4], [7,-39,1.3], [28,-8,1.2], [-29,-5,1.1]
+        ].map(([dx,dy,r], particleIndex) =>
+          `<circle class="tier-history-particle" cx="${point.x + dx}" cy="${Math.max(top, Math.min(top + plotHeight, point.y + dy))}" r="${r}" style="animation-delay:${-(particleIndex * .17).toFixed(2)}s"/>`
+        ).join('');
+        return `<g class="tier-history-column" tabindex="0" role="img" aria-label="${escapeHtml(tooltip)}"><title>${escapeHtml(tooltip)}</title><rect class="tier-history-hit" x="${hitX}" y="${top - 5}" width="${hitWidth}" height="${plotHeight + 10}" fill="transparent" pointer-events="all"/><line class="tier-history-cursor" x1="${point.x}" y1="${top - 5}" x2="${point.x}" y2="${top + plotHeight + 5}"/>${particleMarkup}<circle class="tier-history-point" cx="${point.x}" cy="${point.y}" r="5"/><g class="tier-history-tooltip"><rect class="tier-history-tooltip-bg" x="${tipX}" y="${tipY}" width="98" height="25" rx="6"/><text class="tier-history-tooltip-text" x="${tipX + 49}" y="${tipY + 16}" text-anchor="middle">${escapeHtml(tooltip)}</text></g><text class="tier-history-axis" x="${point.x}" y="${height - 13}" text-anchor="middle">${point.index + 1}</text></g>`;
       }).join('');
       content.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-2 mb-2 text-[10px] text-gray-400 font-mono">
@@ -2304,6 +2339,18 @@
         </div>
         <div class="tier-history-scroll">
           <svg class="tier-history-svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${escapeHtml(kit)} のTier成長履歴">
+            <defs>
+              <linearGradient id="tierHistoryColumnGlow" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#8b5cf6" stop-opacity="0"/>
+                <stop offset="22%" stop-color="#8b5cf6" stop-opacity=".09"/>
+                <stop offset="50%" stop-color="#a855f7" stop-opacity=".25"/>
+                <stop offset="78%" stop-color="#8b5cf6" stop-opacity=".09"/>
+                <stop offset="100%" stop-color="#8b5cf6" stop-opacity="0"/>
+              </linearGradient>
+              <filter id="tierHistoryParticleGlow" x="-300%" y="-300%" width="700%" height="700%">
+                <feGaussianBlur stdDeviation="2.4" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+            </defs>
             ${grid}<polyline class="tier-history-line" points="${polyline}" />${pointMarkup}
           </svg>
         </div>

@@ -668,9 +668,18 @@
       100% { opacity: 1; transform: translateY(0); }
     }
 
-    .tier-row-animated {
+    /* Tier rows reveal only when they enter the visible screen area. */
+    .tier-row-animated.tier-reveal-pending {
       opacity: 0;
-      animation: rowCascadeIn 0.3s ease forwards;
+      transform: translateY(18px);
+      will-change: opacity, transform;
+    }
+    .tier-row-animated.tier-revealed {
+      animation: rowCascadeIn 0.48s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .tier-row-animated.tier-reveal-pending { opacity: 1; transform: none; }
+      .tier-row-animated.tier-revealed { animation: none; }
     }
 
     @keyframes scanWave {
@@ -2117,9 +2126,7 @@
 
       filtered.forEach((p, idx) => {
         const tr = document.createElement('tr');
-        const delay = Math.min(idx * 0.03, 1.0);
-        tr.className = "tier-row-animated cursor-pointer border-b border-brand-border/40";
-        tr.style.animationDelay = `${delay}s`;
+        tr.className = "tier-row-animated tier-reveal-pending cursor-pointer border-b border-brand-border/40";
         
         tr.onclick = () => {
           openModal(p, true);
@@ -2211,6 +2218,38 @@
 
         applyListSkin(tr.querySelector('img'), p);
       });
+
+      // スクロールして画面内に入った行だけを順番に表示する。
+      // 非対応ブラウザでは即時表示し、行が透明のまま残らないようにする。
+      const revealRows = Array.from(tbody.querySelectorAll('.tier-row-animated.tier-reveal-pending'));
+      if ('IntersectionObserver' in window) {
+        const revealObserver = new IntersectionObserver((entries, observer) => {
+          const visibleEntries = entries
+            .filter(entry => entry.isIntersecting)
+            .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+          visibleEntries.forEach((entry, index) => {
+            const row = entry.target;
+            row.style.animationDelay = `${index * 55}ms`;
+            row.classList.remove('tier-reveal-pending');
+            row.classList.add('tier-revealed');
+            observer.unobserve(row);
+            row.addEventListener('animationend', () => {
+              row.classList.remove('tier-revealed');
+              row.style.animationDelay = '';
+            }, { once: true });
+          });
+        }, {
+          root: null,
+          rootMargin: '0px 0px -6% 0px',
+          threshold: 0.08
+        });
+        revealRows.forEach(row => revealObserver.observe(row));
+      } else {
+        revealRows.forEach(row => {
+          row.classList.remove('tier-reveal-pending');
+          row.classList.add('tier-revealed');
+        });
+      }
     }
 
     function openModal(player, updateHash = true) {

@@ -966,7 +966,8 @@
       overflow: hidden;
       backface-visibility: hidden;
     }
-    .tnt-dom-fragment { box-sizing: border-box; image-rendering: pixelated; backface-visibility: hidden; }
+    .tnt-dom-fragment { box-sizing: border-box; image-rendering: pixelated; backface-visibility: hidden; contain: strict; }
+    .tnt-dom-fragment > * { pointer-events: none !important; }
     @keyframes tntChargeBlink {
       0%, 18%, 36%, 54%, 72% { opacity: 1; filter: brightness(1) drop-shadow(0 0 8px rgba(248,113,113,.72)); transform: translate(-50%,-50%) scale(1); }
       9%, 27%, 45%, 63% { opacity: 1; filter: brightness(0) invert(1) drop-shadow(0 0 13px #fff); transform: translate(-50%,-50%) scale(1.08); }
@@ -3641,37 +3642,39 @@
 
 
     function blastPageElements(x, y) {
-      // 元要素は消さず、爆風円の内側だけをマスクで透明化する。
-      // 破片は3x3pxのまま、生成数と複製DOM数を制限して軽量化。
+      // 爆風円と交差した表示部分だけを切り取り、外側は元のまま残す。
+      // 大量の深いDOM複製を避け、1回の爆発で作る破片数を厳しく制限する。
       const radius = 178;
       const selector = [
         '#tier-tbody tr', '.rank-banner-box', '.modal-kit-item',
         '.modal-profile-header', '.modal-overall-banner', '.kit-tab',
         '.tier-history-panel', '.tier-history-svg',
-        '.glass-nav a', '.glass-nav button',
-        'button:not(#tnt-mode-toggle)', 'a[href]', 'img', '[role="button"]'
+        '.glass-nav', '.glow-box',
+        'button:not(#tnt-mode-toggle)', 'a[href]', 'img',
+        'tr', 'td', 'th', 'li', 'article', '[role="button"]'
       ].join(',');
-      const MAX_DOM_TILES_PER_BLAST = 260;
-      const MAX_TOTAL_DOM_DEBRIS = 720;
+      const MAX_DOM_TILES_PER_BLAST = 84;
+      const MAX_TOTAL_DOM_DEBRIS = 260;
 
-      // 既存の破片も爆風内にあるものだけ再加速する。
-      for (const shard of Array.from(domDebris)) {
+      // 以前の爆発で飛び散った破片も、爆風内なら再度吹き飛ばす。
+      for (const shard of domDebris) {
         if (!shard.isConnected) { domDebris.delete(shard); continue; }
         const r = shard.getBoundingClientRect();
         const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
         const dx = cx - x, dy = cy - y;
         if (dx * dx + dy * dy > radius * radius) continue;
         const len = Math.hypot(dx, dy) || 1;
-        const tx = dx / len * randomBetween(90, 175) + randomBetween(-24, 24);
-        const ty = dy / len * randomBetween(75, 145) - randomBetween(35, 90);
+        const tx = dx / len * randomBetween(100, 190) + randomBetween(-22, 22);
+        const ty = dy / len * randomBetween(85, 155) - randomBetween(30, 75);
         shard.getAnimations().forEach(a => a.cancel());
-        shard.style.left = `${r.left}px`; shard.style.top = `${r.top}px`;
+        shard.style.left = `${r.left}px`;
+        shard.style.top = `${r.top}px`;
         shard.style.transform = 'none';
         shard.animate([
           { transform: 'translate3d(0,0,0) rotate(0deg) scale(1)' },
-          { transform: `translate3d(${tx}px,${ty}px,0) rotate(${randomBetween(-150,150)}deg) scale(.9)`, offset: .58 },
-          { transform: `translate3d(${tx * 1.08}px,${ty + 85}px,0) rotate(${randomBetween(-210,210)}deg) scale(.72)` }
-        ], { duration: randomBetween(560, 850), easing: 'cubic-bezier(.08,.72,.18,1)', fill: 'forwards' });
+          { transform: `translate3d(${tx * .62}px,${ty * .62}px,0) rotate(${randomBetween(-120,120)}deg) scale(1.04)`, offset: .58 },
+          { transform: `translate3d(${tx}px,${ty + 70}px,0) rotate(${randomBetween(-180,180)}deg) scale(.76)` }
+        ], { duration: randomBetween(520, 760), easing: 'cubic-bezier(.08,.72,.18,1)', fill: 'forwards' });
       }
 
       const candidates = document.querySelectorAll(selector);
@@ -3683,9 +3686,13 @@
         if (rect.width < 3 || rect.height < 3 || rect.bottom < 0 || rect.right < 0 || rect.top > viewHeight || rect.left > viewWidth) continue;
         const cx = Math.max(rect.left, Math.min(x, rect.right));
         const cy = Math.max(rect.top, Math.min(y, rect.bottom));
-        if ((cx-x)*(cx-x) + (cy-y)*(cy-y) > radius*radius) continue;
-        if (picked.some(parent => parent.contains(el))) continue;
-        for (let i = picked.length - 1; i >= 0; i--) if (el.contains(picked[i])) picked.splice(i, 1);
+        if ((cx - x) * (cx - x) + (cy - y) * (cy - y) > radius * radius) continue;
+
+        // 可能な限り小さい表示要素を優先。巨大な親カードごと消えるのを防ぐ。
+        if (picked.some(child => el.contains(child))) continue;
+        for (let i = picked.length - 1; i >= 0; i--) {
+          if (picked[i].contains(el)) picked.splice(i, 1);
+        }
         picked.push(el);
       }
 
@@ -3695,7 +3702,6 @@
         const rect = el.getBoundingClientRect();
         if (!rect.width || !rect.height) continue;
 
-        // 同じ要素に複数回爆風が当たった場合も、穴を追加していく。
         let state = hiddenOriginals.get(el);
         if (!state) {
           state = {
@@ -3706,50 +3712,44 @@
             holes: []
           };
           hiddenOriginals.set(el, state);
-          el.dataset.tntBlastHidden = '1';
         }
-        const localX = Math.max(0, Math.min(rect.width, x - rect.left));
-        const localY = Math.max(0, Math.min(rect.height, y - rect.top));
+
+        // 爆風円を要素ローカル座標へ変換。SVGマスク内部で透明な穴を作る。
+        const localX = x - rect.left;
+        const localY = y - rect.top;
         state.holes.push({ x: localX, y: localY, r: radius });
-        const circles = state.holes.map(h => `<circle cx="${h.x.toFixed(1)}" cy="${h.y.toFixed(1)}" r="${h.r}" fill="black"/>`).join('');
-        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${Math.ceil(rect.width)}" height="${Math.ceil(rect.height)}" viewBox="0 0 ${rect.width} ${rect.height}"><rect width="100%" height="100%" fill="white"/>${circles}</svg>`;
+        const circles = state.holes.map(h =>
+          `<circle cx="${h.x.toFixed(1)}" cy="${h.y.toFixed(1)}" r="${h.r}" fill="black"/>`
+        ).join('');
+        const w = Math.max(1, Math.ceil(rect.width));
+        const h = Math.max(1, Math.ceil(rect.height));
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${rect.width} ${rect.height}"><defs><mask id="cut"><rect width="100%" height="100%" fill="white"/>${circles}</mask></defs><rect width="100%" height="100%" fill="white" mask="url(#cut)"/></svg>`;
         const maskUrl = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
         el.style.maskImage = maskUrl;
         el.style.webkitMaskImage = maskUrl;
         el.style.maskRepeat = 'no-repeat';
         el.style.webkitMaskRepeat = 'no-repeat';
 
-        // 3px単位のサンプル。爆風の外側や要素の外側は生成しない。
-        const left = Math.max(rect.left, x - radius), right = Math.min(rect.right, x + radius);
-        const top = Math.max(rect.top, y - radius), bottom = Math.min(rect.bottom, y + radius);
-        const area = Math.max(1, (right-left) * (bottom-top));
-        const estimated = area / (TILE*TILE);
-        const stride = estimated > 850 ? 9 : estimated > 420 ? 6 : 3;
-        for (let py = Math.floor(top / stride) * stride; py < bottom && created < MAX_DOM_TILES_PER_BLAST; py += stride) {
-          for (let px = Math.floor(left / stride) * stride; px < right && created < MAX_DOM_TILES_PER_BLAST; px += stride) {
-            const centerX = px + TILE/2, centerY = py + TILE/2;
+        // 3x3pxの小片。生成間隔を広げて見た目を保ちながらDOM負荷を抑える。
+        const left = Math.max(rect.left, x - radius);
+        const right = Math.min(rect.right, x + radius);
+        const top = Math.max(rect.top, y - radius);
+        const bottom = Math.min(rect.bottom, y + radius);
+        const step = 9;
+        for (let py = Math.floor(top / step) * step; py < bottom && created < MAX_DOM_TILES_PER_BLAST; py += step) {
+          for (let px = Math.floor(left / step) * step; px < right && created < MAX_DOM_TILES_PER_BLAST; px += step) {
+            const centerX = px + 1.5, centerY = py + 1.5;
             if (centerX < rect.left || centerY < rect.top || centerX > rect.right || centerY > rect.bottom) continue;
             const dx = centerX - x, dy = centerY - y;
-            if (dx*dx + dy*dy > radius*radius) continue;
+            if (dx * dx + dy * dy > radius * radius) continue;
+
             const shard = document.createElement('div');
             shard.className = 'tnt-dom-fragment';
             shard.dataset.tntDebris = String(++debrisSerial);
-            shard.style.cssText = `left:${px}px;top:${py}px;width:${TILE}px;height:${TILE}px;overflow:hidden;position:fixed;pointer-events:none;z-index:100004;contain:strict;will-change:transform`;
+            shard.style.cssText = `left:${px}px;top:${py}px;width:3px;height:3px;overflow:hidden;position:fixed;pointer-events:none;z-index:100004;contain:strict;will-change:transform`;
             const piece = el.cloneNode(true);
             piece.removeAttribute('id');
-            piece.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
-            piece.style.setProperty('position', 'absolute', 'important');
-            piece.style.setProperty('left', `${rect.left - px}px`, 'important');
-            piece.style.setProperty('top', `${rect.top - py}px`, 'important');
-            piece.style.setProperty('width', `${rect.width}px`, 'important');
-            piece.style.setProperty('height', `${rect.height}px`, 'important');
-            piece.style.setProperty('max-width', 'none', 'important');
-            piece.style.setProperty('max-height', 'none', 'important');
-            piece.style.setProperty('margin', '0', 'important');
-            piece.style.setProperty('transform', 'none', 'important');
-            piece.style.setProperty('mask-image', 'none', 'important');
-            piece.style.setProperty('-webkit-mask-image', 'none', 'important');
-            piece.style.setProperty('visibility', 'visible', 'important');
+            piece.style.cssText += ';position:absolute!important;left:' + (rect.left - px) + 'px!important;top:' + (rect.top - py) + 'px!important;width:' + rect.width + 'px!important;height:' + rect.height + 'px!important;max-width:none!important;max-height:none!important;margin:0!important;transform:none!important;mask-image:none!important;-webkit-mask-image:none!important;visibility:visible!important';
             piece.setAttribute('aria-hidden', 'true');
             shard.appendChild(piece);
             document.body.appendChild(shard);
@@ -3757,23 +3757,23 @@
             created++;
 
             const len = Math.hypot(dx, dy) || 1;
-            const speed = randomBetween(80, 165);
-            const tx = dx / len * speed + randomBetween(-32, 32);
-            const ty = dy / len * speed - randomBetween(45, 105);
+            const speed = randomBetween(95, 170);
+            const tx = dx / len * speed + randomBetween(-25, 25);
+            const ty = dy / len * speed - randomBetween(40, 95);
             shard.animate([
               { transform: 'translate3d(0,0,0) rotate(0deg) scale(1)', opacity: 1 },
-              { transform: `translate3d(${tx*.58}px,${ty*.58}px,0) rotate(${randomBetween(-100,100)}deg) scale(1.04)`, opacity: 1, offset: .55 },
-              { transform: `translate3d(${tx}px,${ty+randomBetween(45,100)}px,0) rotate(${randomBetween(-190,190)}deg) scale(.88)`, opacity: 1 }
-            ], { duration: randomBetween(620, 900), easing: 'cubic-bezier(.1,.72,.16,1)', fill: 'forwards' });
+              { transform: `translate3d(${tx * .58}px,${ty * .58}px,0) rotate(${randomBetween(-90,90)}deg) scale(1.08)`, opacity: 1, offset: .55 },
+              { transform: `translate3d(${tx}px,${ty + 65}px,0) rotate(${randomBetween(-160,160)}deg) scale(.82)`, opacity: 1 }
+            ], { duration: randomBetween(560, 780), easing: 'cubic-bezier(.1,.72,.16,1)', fill: 'forwards' });
           }
         }
       }
 
-      // 古い破片を上限管理。TNTモード中の連鎖爆発に必要な範囲だけ保持する。
       while (domDebris.size > MAX_TOTAL_DOM_DEBRIS) {
         const oldest = domDebris.values().next().value;
         if (!oldest) break;
-        oldest.remove(); domDebris.delete(oldest);
+        oldest.remove();
+        domDebris.delete(oldest);
       }
     }
 
@@ -3858,8 +3858,9 @@
       event.stopImmediatePropagation();
       placeTnt(event.clientX, event.clientY);
     }
-    // Capture phase prevents links/buttons/player rows from also receiving TNT-mode clicks.
-    window.addEventListener('click', handleCapturedClick, true);
+    // Pointer capture makes placement work on every visible page surface, including iOS touch.
+    // Use pointerdown only to avoid duplicate charges from the subsequent synthetic click.
+    window.addEventListener('pointerdown', handleCapturedClick, { capture: true, passive: false });
 
     function drawFragment(particle, x, y) {
       ctx.drawImage(spriteCanvas, particle.sx, particle.sy, TILE, TILE, Math.round(x), Math.round(y), TILE, TILE);

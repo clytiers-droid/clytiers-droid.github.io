@@ -955,6 +955,17 @@
       filter: drop-shadow(0 0 9px rgba(248,113,113,.8));
       animation: tntChargeBlink .66s steps(1,end) forwards;
     }
+    .tnt-dom-ghost {
+      position: fixed !important;
+      margin: 0 !important;
+      pointer-events: none !important;
+      user-select: none !important;
+      transform-origin: center center !important;
+      will-change: transform, opacity, filter;
+      z-index: 100003 !important;
+      overflow: hidden;
+      backface-visibility: hidden;
+    }
     @keyframes tntChargeBlink {
       0%, 18%, 36%, 54%, 72% { opacity: 1; filter: brightness(1) drop-shadow(0 0 8px rgba(248,113,113,.72)); transform: translate(-50%,-50%) scale(1); }
       9%, 27%, 45%, 63% { opacity: 1; filter: brightness(0) invert(1) drop-shadow(0 0 13px #fff); transform: translate(-50%,-50%) scale(1.08); }
@@ -3601,7 +3612,91 @@
       const iy = Math.max(0, Math.min(viewHeight - 1, Math.round(y)));
       const hit = document.elementFromPoint(ix, iy);
       if (!(hit instanceof Element)) return null;
-      return hit.closest('button:not(#tnt-mode-toggle), a[href], input, select, textarea, tr, .glow-box, .glass-nav, .modal-profile-header, .tier-history-panel, [role="button"]');
+      return hit.closest('button:not(#tnt-mode-toggle), a[href], input, select, textarea, tr, img, td, th, li, article, .glow-box, .glass-nav, .modal-profile-header, .modal-overall-banner, .modal-kit-item, .tier-history-panel, .kit-tab, .rank-banner-box, [role="button"]');
+    }
+
+
+    function blastPageElements(x, y) {
+      // Visual-only DOM blast: preserve the real page and its data, while animated
+      // snapshots fly away. Large page/background wrappers are deliberately excluded.
+      const selector = [
+        '#tier-tbody tr', '.rank-banner-box', '.modal-kit-item',
+        '.modal-profile-header', '.modal-overall-banner', '.kit-tab',
+        '.kit-tier-list', '.tier-history-panel', '.tier-history-svg',
+        '.glass-nav', '.glow-box', 'button:not(#tnt-mode-toggle)',
+        'a[href]', 'img', '[role="button"]'
+      ].join(',');
+      const candidates = Array.from(document.querySelectorAll(selector));
+      const radius = 178;
+      const picked = [];
+      for (const el of candidates) {
+        if (!(el instanceof HTMLElement) || !el.isConnected) continue;
+        if (el.closest('#tnt-mode-toggle, #tnt-mode-hint, #tnt-effects-canvas, .tnt-charge-sprite, script, style')) continue;
+        if (el.dataset.tntBlastHidden === '1') continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.width < 3 || rect.height < 3 || rect.bottom < 0 || rect.right < 0 ||
+            rect.top > viewHeight || rect.left > viewWidth) continue;
+        const cx = Math.max(rect.left, Math.min(x, rect.right));
+        const cy = Math.max(rect.top, Math.min(y, rect.bottom));
+        const dist = Math.hypot(cx - x, cy - y);
+        if (dist > radius) continue;
+        // Avoid selecting nested duplicates: the outer visual card represents its contents.
+        if (picked.some(parent => parent.contains(el))) continue;
+        // If an already selected element is inside this candidate, prefer the larger visual unit.
+        for (let i = picked.length - 1; i >= 0; i--) {
+          if (el.contains(picked[i])) picked.splice(i, 1);
+        }
+        picked.push(el);
+      }
+
+      for (const el of picked) {
+        const rect = el.getBoundingClientRect();
+        if (!rect.width || !rect.height) continue;
+        const clone = el.cloneNode(true);
+        clone.classList.add('tnt-dom-ghost');
+        clone.removeAttribute('id');
+        clone.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
+        clone.style.left = `${rect.left}px`;
+        clone.style.top = `${rect.top}px`;
+        clone.style.width = `${rect.width}px`;
+        clone.style.height = `${rect.height}px`;
+        clone.style.maxWidth = 'none';
+        clone.style.maxHeight = 'none';
+        clone.style.boxSizing = 'border-box';
+        clone.style.opacity = '1';
+        clone.style.transform = 'none';
+        clone.style.animation = 'none';
+        clone.style.filter = 'none';
+        clone.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(clone);
+
+        // Hide only the original paint, not its layout box or event/data structure.
+        el.dataset.tntBlastHidden = '1';
+        const previousVisibility = el.style.visibility;
+        el.style.visibility = 'hidden';
+
+        const dx = rect.left + rect.width / 2 - x;
+        const dy = rect.top + rect.height / 2 - y;
+        const len = Math.hypot(dx, dy) || 1;
+        const force = 90 + Math.random() * 125;
+        const tx = (dx / len) * force + (Math.random() - .5) * 75;
+        const ty = (dy / len) * force - (55 + Math.random() * 100);
+        const rotation = (Math.random() - .5) * 75;
+        const duration = 1050 + Math.random() * 550;
+        const animation = clone.animate([
+          { transform: 'translate3d(0,0,0) rotate(0deg) scale(1)', opacity: 1, filter: 'brightness(1)' , offset: 0 },
+          { transform: `translate3d(${tx * .58}px,${ty * .58}px,0) rotate(${rotation * .65}deg) scale(.92)`, opacity: .96, filter: 'brightness(1.25)', offset: .48 },
+          { transform: `translate3d(${tx}px,${ty + 180}px,0) rotate(${rotation}deg) scale(.62)`, opacity: 0, filter: 'brightness(1.6)', offset: 1 }
+        ], { duration, easing: 'cubic-bezier(.12,.72,.18,1)', fill: 'forwards' });
+
+        window.setTimeout(() => {
+          clone.remove();
+          if (el.isConnected && el.dataset.tntBlastHidden === '1') {
+            el.style.visibility = previousVisibility;
+            delete el.dataset.tntBlastHidden;
+          }
+        }, duration + 80);
+      }
     }
 
     function spawnExplosion(x, y) {
@@ -3641,6 +3736,7 @@
       }
 
       flashes.push({ x, y, age: 0, maxAge: 29 });
+      blastPageElements(x, y);
       startLoop();
     }
 

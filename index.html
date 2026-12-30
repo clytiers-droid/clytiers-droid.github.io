@@ -663,23 +663,112 @@
       animation: contentFadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
-    @keyframes rowCascadeIn {
-      0% { opacity: 0; transform: translateY(15px); }
-      100% { opacity: 1; transform: translateY(0); }
+    /* Scroll-triggered cinematic entrance: depth, stagger, a soft light sweep, and kit pops. */
+    @keyframes tierCinematicReveal {
+      0% {
+        opacity: 0;
+        transform: perspective(900px) translate3d(0, 44px, 0) scale(.94) rotateX(5deg);
+        filter: blur(8px) brightness(1.55) saturate(1.25);
+      }
+      42% {
+        opacity: 1;
+        transform: perspective(900px) translate3d(0, -5px, 0) scale(1.012) rotateX(0deg);
+        filter: blur(0) brightness(1.22) saturate(1.12);
+      }
+      68% {
+        transform: perspective(900px) translate3d(0, 2px, 0) scale(.998);
+        filter: blur(0) brightness(1.06);
+      }
+      100% {
+        opacity: 1;
+        transform: perspective(900px) translate3d(0, 0, 0) scale(1) rotateX(0deg);
+        filter: none;
+      }
+    }
+    @keyframes tierCellLightSweep {
+      0% { opacity: 0; transform: translateX(-135%) skewX(-18deg); }
+      22% { opacity: .72; }
+      100% { opacity: 0; transform: translateX(135%) skewX(-18deg); }
+    }
+    @keyframes tierBadgeHeroPop {
+      0% { opacity: 0; transform: translateY(16px) scale(.72) rotate(-5deg); filter: blur(5px); }
+      58% { opacity: 1; transform: translateY(-3px) scale(1.09) rotate(1.5deg); filter: blur(0) drop-shadow(0 0 18px rgba(168,85,247,.5)); }
+      78% { transform: translateY(1px) scale(.98) rotate(0); }
+      100% { opacity: 1; transform: translateY(0) scale(1) rotate(0); filter: none; }
+    }
+    @keyframes tierKitTilePop {
+      0% { opacity: 0; transform: translateY(13px) scale(.65) rotateY(-18deg); filter: blur(4px) brightness(1.8); }
+      68% { opacity: 1; transform: translateY(-2px) scale(1.1) rotateY(3deg); filter: blur(0) brightness(1.2); }
+      100% { opacity: 1; transform: translateY(0) scale(1) rotateY(0); filter: none; }
+    }
+    @keyframes tierSkinGlint {
+      0% { opacity: 0; transform: translateX(-140%) rotate(18deg); }
+      35% { opacity: .72; }
+      100% { opacity: 0; transform: translateX(150%) rotate(18deg); }
     }
 
-    /* Tier rows reveal only when they enter the visible screen area. */
+    /* Rows remain hidden until their own section scrolls into view. */
     .tier-row-animated.tier-reveal-pending {
       opacity: 0;
-      transform: translateY(18px);
-      will-change: opacity, transform;
+      transform: translate3d(0, 30px, 0) scale(.965);
+      filter: blur(5px);
+      will-change: opacity, transform, filter;
     }
     .tier-row-animated.tier-revealed {
-      animation: rowCascadeIn 0.48s cubic-bezier(0.16, 1, 0.3, 1) both;
+      animation: tierCinematicReveal 1180ms cubic-bezier(.16, 1, .3, 1) both;
+      animation-delay: var(--reveal-delay, 0ms);
+      transform-origin: 50% 50%;
     }
+    .tier-row-animated.tier-revealed > td {
+      position: relative;
+      isolation: isolate;
+    }
+    .tier-row-animated.tier-revealed > td::after {
+      content: '';
+      position: absolute;
+      z-index: 3;
+      pointer-events: none;
+      top: 0;
+      bottom: 0;
+      left: -35%;
+      width: 32%;
+      opacity: 0;
+      background: linear-gradient(90deg, transparent, rgba(232,213,255,.22), rgba(192,132,252,.16), transparent);
+      animation: tierCellLightSweep 820ms ease-out both;
+      animation-delay: calc(var(--reveal-delay, 0ms) + 110ms);
+    }
+    .tier-row-animated.tier-revealed .rank-banner-box {
+      animation: tierBadgeHeroPop 760ms cubic-bezier(.2,.9,.25,1.3) both;
+      animation-delay: calc(var(--reveal-delay, 0ms) + 90ms);
+    }
+    .tier-row-animated.tier-revealed td:nth-child(2) img {
+      animation: tierSkinGlint 760ms ease-out both;
+      animation-delay: calc(var(--reveal-delay, 0ms) + 110ms);
+    }
+    .tier-row-animated.tier-revealed .kit-tier-item {
+      opacity: 0;
+      animation: tierKitTilePop 560ms cubic-bezier(.2,.85,.25,1.25) both;
+    }
+    .tier-row-animated.tier-revealed .kit-tier-item:nth-child(1) { animation-delay: calc(var(--reveal-delay, 0ms) + 130ms); }
+    .tier-row-animated.tier-revealed .kit-tier-item:nth-child(2) { animation-delay: calc(var(--reveal-delay, 0ms) + 170ms); }
+    .tier-row-animated.tier-revealed .kit-tier-item:nth-child(3) { animation-delay: calc(var(--reveal-delay, 0ms) + 210ms); }
+    .tier-row-animated.tier-revealed .kit-tier-item:nth-child(4) { animation-delay: calc(var(--reveal-delay, 0ms) + 250ms); }
+    .tier-row-animated.tier-revealed .kit-tier-item:nth-child(5) { animation-delay: calc(var(--reveal-delay, 0ms) + 290ms); }
+    .tier-row-animated.tier-revealed .kit-tier-item:nth-child(6) { animation-delay: calc(var(--reveal-delay, 0ms) + 330ms); }
+    .tier-row-animated.tier-revealed .kit-tier-item:nth-child(7) { animation-delay: calc(var(--reveal-delay, 0ms) + 370ms); }
+    .tier-row-animated.tier-revealed .kit-tier-item:nth-child(8) { animation-delay: calc(var(--reveal-delay, 0ms) + 410ms); }
+    .tier-row-animated.tier-revealed .kit-tier-item:nth-child(9) { animation-delay: calc(var(--reveal-delay, 0ms) + 450ms); }
+    .tier-row-animated.tier-revealed .kit-tier-item:nth-child(10) { animation-delay: calc(var(--reveal-delay, 0ms) + 490ms); }
+    .tier-row-animated.tier-revealed .kit-tier-item:nth-child(11) { animation-delay: calc(var(--reveal-delay, 0ms) + 530ms); }
+    .tier-row-animated.tier-revealed .kit-tier-item:nth-child(12) { animation-delay: calc(var(--reveal-delay, 0ms) + 570ms); }
     @media (prefers-reduced-motion: reduce) {
-      .tier-row-animated.tier-reveal-pending { opacity: 1; transform: none; }
-      .tier-row-animated.tier-revealed { animation: none; }
+      .tier-row-animated.tier-reveal-pending { opacity: 1; transform: none; filter: none; }
+      .tier-row-animated.tier-revealed,
+      .tier-row-animated.tier-revealed > td,
+      .tier-row-animated.tier-revealed > td::after,
+      .tier-row-animated.tier-revealed .rank-banner-box,
+      .tier-row-animated.tier-revealed td:nth-child(2) img,
+      .tier-row-animated.tier-revealed .kit-tier-item { animation: none !important; opacity: 1; filter: none; }
     }
 
     @keyframes scanWave {
@@ -777,6 +866,111 @@
       0% { transform: scale(0.05); opacity: 0.9; }
       100% { transform: scale(0.8); opacity: 0; }
     }
+
+
+    /* TNT click-to-explode easter egg */
+    #tnt-effects-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 100000;
+      pointer-events: none;
+      image-rendering: pixelated;
+    }
+    #tnt-mode-toggle {
+      position: fixed;
+      right: max(16px, env(safe-area-inset-right));
+      bottom: max(16px, env(safe-area-inset-bottom));
+      z-index: 100002;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 112px;
+      padding: 9px 13px 9px 10px;
+      border: 1px solid rgba(248,113,113,.46);
+      border-radius: 14px;
+      color: #fff;
+      background: linear-gradient(145deg, rgba(42,14,22,.96), rgba(18,9,36,.96));
+      box-shadow: 0 8px 28px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.08), 0 0 18px rgba(239,68,68,.12);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      cursor: pointer;
+      transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease, background .22s ease;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    #tnt-mode-toggle:hover { transform: translateY(-3px); border-color: rgba(252,165,165,.9); box-shadow: 0 12px 32px rgba(0,0,0,.45), 0 0 24px rgba(239,68,68,.28); }
+    #tnt-mode-toggle:active { transform: translateY(0) scale(.97); }
+    #tnt-mode-toggle img { width: 34px; height: 34px; object-fit: contain; image-rendering: pixelated; filter: drop-shadow(0 2px 5px rgba(0,0,0,.45)); }
+    .tnt-toggle-copy { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.08; gap: 4px; }
+    .tnt-toggle-copy strong { font: 900 12px 'Orbitron',sans-serif; letter-spacing: .08em; }
+    .tnt-toggle-copy small { font: 700 8px 'JetBrains Mono',monospace; color: #fca5a5; letter-spacing: .1em; }
+    #tnt-mode-toggle.is-active {
+      border-color: rgba(254,202,202,.95);
+      background: linear-gradient(135deg, rgba(127,29,29,.97), rgba(69,10,10,.97) 55%, rgba(30,10,31,.97));
+      box-shadow: 0 0 0 2px rgba(248,113,113,.12), 0 0 28px rgba(239,68,68,.38), inset 0 1px 0 rgba(255,255,255,.15);
+      animation: tntModeBreathe 1.8s ease-in-out infinite alternate;
+    }
+    #tnt-mode-toggle.is-active small { color: #fff1f2; }
+    @keyframes tntModeBreathe { from { box-shadow: 0 0 0 2px rgba(248,113,113,.08), 0 0 15px rgba(239,68,68,.22); } to { box-shadow: 0 0 0 3px rgba(248,113,113,.18), 0 0 31px rgba(239,68,68,.48); } }
+    #tnt-mode-hint {
+      position: fixed;
+      z-index: 100001;
+      top: calc(76px + env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      width: max-content;
+      max-width: calc(100vw - 28px);
+      padding: 10px 15px;
+      border: 1px solid rgba(252,165,165,.42);
+      border-radius: 999px;
+      color: #fff1f2;
+      background: linear-gradient(110deg, rgba(69,10,10,.96), rgba(34,10,35,.94));
+      box-shadow: 0 8px 30px rgba(0,0,0,.44), 0 0 24px rgba(239,68,68,.18);
+      font: 600 10px 'JetBrains Mono','Noto Sans JP',monospace;
+      pointer-events: none;
+      animation: tntHintIn .3s cubic-bezier(.16,1,.3,1) both;
+    }
+    #tnt-mode-hint[hidden] { display: none; }
+    #tnt-mode-hint strong { color: #fca5a5; letter-spacing: .12em; }
+    #tnt-mode-hint kbd { border: 1px solid rgba(255,255,255,.25); border-radius: 5px; padding: 2px 5px; color: #fecaca; }
+    .tnt-hint-pulse { width: 7px; height: 7px; border-radius: 50%; background: #fb7185; box-shadow: 0 0 10px #fb7185; animation: tntHintPulse .8s ease-in-out infinite alternate; }
+    @keyframes tntHintPulse { to { opacity: .45; transform: scale(.72); } }
+    @keyframes tntHintIn { from { opacity: 0; margin-top: -8px; } to { opacity: 1; margin-top: 0; } }
+    body.tnt-mode-active, body.tnt-mode-active * { cursor: crosshair !important; }
+    .tnt-charge-sprite {
+      position: fixed;
+      z-index: 100001;
+      width: 48px;
+      height: 48px;
+      object-fit: contain;
+      image-rendering: pixelated;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      filter: drop-shadow(0 0 9px rgba(248,113,113,.8));
+      animation: tntChargeBlink .66s steps(1,end) forwards;
+    }
+    @keyframes tntChargeBlink {
+      0%, 18%, 36%, 54%, 72% { opacity: 1; filter: brightness(1) drop-shadow(0 0 8px rgba(248,113,113,.72)); transform: translate(-50%,-50%) scale(1); }
+      9%, 27%, 45%, 63% { opacity: 1; filter: brightness(0) invert(1) drop-shadow(0 0 13px #fff); transform: translate(-50%,-50%) scale(1.08); }
+      82% { opacity: .8; filter: brightness(1.5) drop-shadow(0 0 18px #fff); transform: translate(-50%,-50%) scale(1.18); }
+      100% { opacity: 0; transform: translate(-50%,-50%) scale(1.38); }
+    }
+    @media(max-width:520px) {
+      #tnt-mode-toggle { right: max(10px, env(safe-area-inset-right)); bottom: max(10px, env(safe-area-inset-bottom)); min-width: 98px; padding: 7px 10px 7px 8px; border-radius: 12px; }
+      #tnt-mode-toggle img { width: 29px; height: 29px; }
+      .tnt-toggle-copy strong { font-size: 10px; }
+      #tnt-mode-hint { top: calc(72px + env(safe-area-inset-top)); gap: 6px; padding: 8px 11px; font-size: 8px; }
+    }
+    @media(prefers-reduced-motion:reduce) {
+      #tnt-mode-toggle.is-active, .tnt-hint-pulse { animation: none; }
+    }
+
   </style>
 </head>
 <body class="font-sans antialiased min-h-screen flex flex-col justify-between">
@@ -785,6 +979,15 @@
   <canvas id="nether-particles"></canvas>
   <!-- 🟣 タップ時専用・最前面のネザー粒子用キャンバス -->
   <canvas id="click-particles-canvas"></canvas>
+  <!-- TNT pixel-physics overlay (pointer-events are disabled so the page remains visible underneath). -->
+  <canvas id="tnt-effects-canvas" aria-hidden="true"></canvas>
+  <div id="tnt-mode-hint" role="status" aria-live="polite" hidden>
+    <span class="tnt-hint-pulse"></span><strong>TNT MODE</strong><span>画面をクリック / タップして設置・爆発</span><kbd>ESC</kbd>
+  </div>
+  <button id="tnt-mode-toggle" type="button" aria-pressed="false" aria-label="TNTモードを開始">
+    <img src="./IMG_9117.png" alt="" draggable="false">
+    <span class="tnt-toggle-copy"><strong>TNT</strong><small>MODE OFF</small></span>
+  </button>
 
   <!-- Header -->
   <header class="sticky top-0 glass-nav">
@@ -2229,14 +2432,15 @@
             .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
           visibleEntries.forEach((entry, index) => {
             const row = entry.target;
-            row.style.animationDelay = `${index * 55}ms`;
+            row.style.setProperty('--reveal-delay', `${index * 72}ms`);
             row.classList.remove('tier-reveal-pending');
             row.classList.add('tier-revealed');
             observer.unobserve(row);
-            row.addEventListener('animationend', () => {
+            row.addEventListener('animationend', (event) => {
+              if (event.target !== row || event.animationName !== 'tierCinematicReveal') return;
               row.classList.remove('tier-revealed');
-              row.style.animationDelay = '';
-            }, { once: true });
+              row.style.removeProperty('--reveal-delay');
+            });
           });
         }, {
           root: null,
@@ -3250,5 +3454,349 @@
       }
     }
   </script>
+<script>
+(() => {
+  'use strict';
+
+  const TILE = 3;                 // Each flying fragment is exactly 3x3 CSS pixels.
+  const SPRITE_SIZE = 42;         // 14x14 = 196 fragments at most per explosion.
+  const MAX_MOVING = 900;
+  const MAX_SETTLED = 1600;
+  const GRAVITY = 0.19;
+
+  function initTntEasterEgg() {
+    const canvas = document.getElementById('tnt-effects-canvas');
+    const toggle = document.getElementById('tnt-mode-toggle');
+    const hint = document.getElementById('tnt-mode-hint');
+    if (!canvas || !toggle || !hint) return;
+
+    const ctx = canvas.getContext('2d', { alpha: true });
+    const spriteCanvas = document.createElement('canvas');
+    spriteCanvas.width = SPRITE_SIZE;
+    spriteCanvas.height = SPRITE_SIZE;
+    const spriteCtx = spriteCanvas.getContext('2d', { willReadFrequently: true });
+    const sourceImage = new Image();
+    sourceImage.decoding = 'async';
+
+    let dpr = 1;
+    let viewWidth = window.innerWidth;
+    let viewHeight = window.innerHeight;
+    let modeActive = false;
+    let rafId = 0;
+    let previousTime = 0;
+    let fragments = [];
+    let settled = [];
+    let flashes = [];
+    let settledByColumn = new Map();
+    let spriteReady = false;
+
+    function drawFallbackSprite() {
+      spriteCtx.clearRect(0, 0, SPRITE_SIZE, SPRITE_SIZE);
+      const block = 6;
+      for (let y = 0; y < SPRITE_SIZE; y += block) {
+        for (let x = 0; x < SPRITE_SIZE; x += block) {
+          spriteCtx.fillStyle = ((x / block + y / block) % 2 === 0) ? '#d92b25' : '#f5f1e8';
+          spriteCtx.fillRect(x, y, block, block);
+        }
+      }
+      spriteCtx.fillStyle = '#21131a';
+      spriteCtx.font = '900 12px sans-serif';
+      spriteCtx.textAlign = 'center';
+      spriteCtx.fillText('TNT', SPRITE_SIZE / 2, SPRITE_SIZE / 2 + 4);
+      spriteReady = true;
+    }
+
+    function rebuildSprite() {
+      try {
+        spriteCtx.clearRect(0, 0, SPRITE_SIZE, SPRITE_SIZE);
+        spriteCtx.imageSmoothingEnabled = false;
+        spriteCtx.drawImage(sourceImage, 0, 0, SPRITE_SIZE, SPRITE_SIZE);
+        // Force a read now so a cross-origin/invalid image fails before the first explosion.
+        spriteCtx.getImageData(0, 0, 1, 1);
+        spriteReady = true;
+      } catch (error) {
+        console.warn('[TNT] IMG_9117.png could not be sampled; using a small fallback sprite.', error);
+        drawFallbackSprite();
+      }
+    }
+
+    drawFallbackSprite();
+    sourceImage.onload = rebuildSprite;
+    sourceImage.onerror = () => console.warn('[TNT] IMG_9117.png was not found. Check that it is beside the HTML file.');
+    sourceImage.src = './IMG_9117.png';
+
+    function resizeCanvas() {
+      viewWidth = window.innerWidth;
+      viewHeight = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 1.6);
+      canvas.width = Math.round(viewWidth * dpr);
+      canvas.height = Math.round(viewHeight * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      renderFrame();
+    }
+
+    function setMode(next) {
+      modeActive = Boolean(next);
+      document.body.classList.toggle('tnt-mode-active', modeActive);
+      toggle.classList.toggle('is-active', modeActive);
+      toggle.setAttribute('aria-pressed', String(modeActive));
+      toggle.setAttribute('aria-label', modeActive ? 'TNTモードを終了' : 'TNTモードを開始');
+      const status = toggle.querySelector('small');
+      if (status) status.textContent = modeActive ? 'MODE ON · ESC' : 'MODE OFF';
+      hint.hidden = !modeActive;
+    }
+
+    toggle.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      setMode(!modeActive);
+    });
+
+    window.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && modeActive) {
+        setMode(false);
+      }
+    });
+
+    function randomBetween(min, max) {
+      return min + Math.random() * (max - min);
+    }
+
+    function addSettledColumn(particle) {
+      const column = Math.floor(particle.docX / TILE);
+      const values = settledByColumn.get(column) || [];
+      values.push(particle.docY);
+      settledByColumn.set(column, values);
+    }
+
+    function findPileLanding(docX, docY, vy) {
+      const col = Math.floor(docX / TILE);
+      const values = settledByColumn.get(col);
+      if (!values || !values.length) return null;
+      let nearest = Infinity;
+      for (const y of values) {
+        const gap = y - docY;
+        if (gap >= -1 && gap <= Math.max(5, vy * 2.4) && y < nearest) nearest = y;
+      }
+      return Number.isFinite(nearest) ? nearest - TILE : null;
+    }
+
+    function settleParticle(particle, docYOverride = null) {
+      particle.settled = true;
+      particle.docX = particle.x + window.scrollX;
+      particle.docY = docYOverride == null ? particle.y + window.scrollY : docYOverride;
+      particle.vx = 0;
+      particle.vy = 0;
+      settled.push(particle);
+      addSettledColumn(particle);
+      if (settled.length > MAX_SETTLED) {
+        settled.splice(0, settled.length - MAX_SETTLED);
+        settledByColumn = new Map();
+        settled.forEach(addSettledColumn);
+      }
+    }
+
+    function getHitSurface(x, y) {
+      const ix = Math.max(0, Math.min(viewWidth - 1, Math.round(x)));
+      const iy = Math.max(0, Math.min(viewHeight - 1, Math.round(y)));
+      const hit = document.elementFromPoint(ix, iy);
+      if (!(hit instanceof Element)) return null;
+      return hit.closest('button:not(#tnt-mode-toggle), a[href], input, select, textarea, tr, .glow-box, .glass-nav, .modal-profile-header, .tier-history-panel, [role="button"]');
+    }
+
+    function spawnExplosion(x, y) {
+      const half = SPRITE_SIZE / 2;
+      if (fragments.length > MAX_MOVING - 200) {
+        fragments.splice(0, fragments.length - (MAX_MOVING - 200));
+      }
+      // Read the sprite once; many tiny getImageData calls would stall slower phones.
+      const spritePixels = spriteCtx.getImageData(0, 0, SPRITE_SIZE, SPRITE_SIZE).data;
+
+      for (let sy = 0; sy < SPRITE_SIZE; sy += TILE) {
+        for (let sx = 0; sx < SPRITE_SIZE; sx += TILE) {
+          let alphaSum = 0;
+          for (let py = 0; py < TILE; py++) {
+            for (let px = 0; px < TILE; px++) {
+              alphaSum += spritePixels[((sy + py) * SPRITE_SIZE + (sx + px)) * 4 + 3];
+            }
+          }
+          if (alphaSum < 90) continue;
+
+          const dx = sx + TILE / 2 - half;
+          const dy = sy + TILE / 2 - half;
+          const distance = Math.hypot(dx, dy) || 1;
+          const speed = randomBetween(2.5, 6.5);
+          fragments.push({
+            sx, sy,
+            x: x - half + sx,
+            y: y - half + sy,
+            vx: (dx / distance) * speed + randomBetween(-1.1, 1.1),
+            vy: (dy / distance) * speed - randomBetween(2.2, 4.6),
+            age: 0,
+            settled: false,
+            docX: 0,
+            docY: 0
+          });
+        }
+      }
+
+      flashes.push({ x, y, age: 0, maxAge: 29 });
+      startLoop();
+    }
+
+    function placeTnt(x, y) {
+      const charge = document.createElement('img');
+      charge.className = 'tnt-charge-sprite';
+      charge.src = './IMG_9117.png';
+      charge.alt = '';
+      charge.draggable = false;
+      charge.style.left = `${x}px`;
+      charge.style.top = `${y}px`;
+      document.body.appendChild(charge);
+      window.setTimeout(() => {
+        charge.remove();
+        spawnExplosion(x, y);
+      }, 660);
+      window.setTimeout(() => charge.remove(), 900);
+    }
+
+    function handleCapturedClick(event) {
+      if (!modeActive) return;
+      const target = event.target instanceof Element ? event.target : null;
+      if (target && target.closest('#tnt-mode-toggle')) return;
+      if (event.button !== undefined && event.button !== 0) return;
+      event.preventDefault();
+      event.stopPropagation();
+      event.stopImmediatePropagation();
+      placeTnt(event.clientX, event.clientY);
+    }
+    // Capture phase prevents links/buttons/player rows from also receiving TNT-mode clicks.
+    window.addEventListener('click', handleCapturedClick, true);
+
+    function drawFragment(particle, x, y) {
+      ctx.drawImage(spriteCanvas, particle.sx, particle.sy, TILE, TILE, Math.round(x), Math.round(y), TILE, TILE);
+    }
+
+    function drawFlash(flash) {
+      const progress = flash.age / flash.maxAge;
+      const radius = 8 + progress * 62;
+      const alpha = Math.max(0, 1 - progress);
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const glow = ctx.createRadialGradient(flash.x, flash.y, 1, flash.x, flash.y, radius);
+      glow.addColorStop(0, `rgba(255,255,235,${alpha * .92})`);
+      glow.addColorStop(.16, `rgba(255,210,145,${alpha * .64})`);
+      glow.addColorStop(.48, `rgba(249,91,48,${alpha * .3})`);
+      glow.addColorStop(1, 'rgba(249,91,48,0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(flash.x, flash.y, radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = `rgba(255,220,170,${alpha * .72})`;
+      ctx.lineWidth = Math.max(.5, 2.3 * (1 - progress));
+      ctx.beginPath();
+      ctx.arc(flash.x, flash.y, radius * .78, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function renderFrame() {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, viewWidth, viewHeight);
+      const scrollX = window.scrollX;
+      const scrollY = window.scrollY;
+
+      // Settled debris is stored in document coordinates, so it stays on the page while scrolling.
+      for (const particle of settled) {
+        const x = particle.docX - scrollX;
+        const y = particle.docY - scrollY;
+        if (x > -TILE && x < viewWidth && y > -TILE && y < viewHeight) drawFragment(particle, x, y);
+      }
+      for (const particle of fragments) {
+        if (!particle.settled) drawFragment(particle, particle.x, particle.y);
+      }
+      for (const flash of flashes) drawFlash(flash);
+    }
+
+    function updatePhysics(step) {
+      for (let i = fragments.length - 1; i >= 0; i--) {
+        const p = fragments[i];
+        if (p.settled) continue;
+        p.age += step;
+        p.vy = Math.min(12, p.vy + GRAVITY * step);
+        p.vx *= Math.pow(.994, step);
+        p.vy *= Math.pow(.999, step);
+        p.x += p.vx * step;
+        p.y += p.vy * step;
+
+        // Fragments that leave the visible display are discarded instead of being simulated forever.
+        if (p.x < -TILE * 3 || p.x > viewWidth + TILE * 3 || p.y < -TILE * 5 || p.y > viewHeight + TILE * 3) {
+          fragments.splice(i, 1);
+          continue;
+        }
+
+        if (p.age > 8 && p.vy > .55) {
+          const docX = p.x + window.scrollX;
+          const docY = p.y + window.scrollY;
+          const pileY = findPileLanding(docX, docY, p.vy);
+          if (pileY !== null) {
+            settleParticle(p, pileY);
+            fragments.splice(i, 1);
+            continue;
+          }
+
+          // Land on real page hit-targets/cards/rows; otherwise keep falling naturally.
+          const surface = getHitSurface(p.x + TILE / 2, p.y + TILE / 2);
+          if (surface) {
+            const rect = surface.getBoundingClientRect();
+            if (p.x + TILE >= rect.left && p.x <= rect.right && p.y + TILE >= rect.top && p.y <= rect.bottom) {
+              settleParticle(p);
+              fragments.splice(i, 1);
+            }
+          }
+        }
+      }
+
+      for (let i = flashes.length - 1; i >= 0; i--) {
+        flashes[i].age += step;
+        if (flashes[i].age >= flashes[i].maxAge) flashes.splice(i, 1);
+      }
+    }
+
+    function tick(now) {
+      const delta = previousTime ? Math.min(40, now - previousTime) : 16.67;
+      previousTime = now;
+      const step = Math.max(.5, delta / 16.67);
+      updatePhysics(step);
+      renderFrame();
+      if (fragments.some(p => !p.settled) || flashes.length) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        rafId = 0;
+        previousTime = 0;
+        renderFrame();
+      }
+    }
+
+    function startLoop() {
+      if (!rafId) rafId = requestAnimationFrame(tick);
+    }
+
+    window.addEventListener('resize', resizeCanvas, { passive: true });
+    window.addEventListener('scroll', () => {
+      if (settled.length) renderFrame();
+    }, { passive: true });
+    resizeCanvas();
+    setMode(false);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initTntEasterEgg, { once: true });
+  } else {
+    initTntEasterEgg();
+  }
+})();
+</script>
+
 </body>
 </html>

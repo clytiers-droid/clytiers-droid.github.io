@@ -3472,8 +3472,8 @@
 
   const TILE = 3;                 // Each flying fragment is exactly 3x3 CSS pixels.
   const SPRITE_SIZE = 42;         // 14x14 = 196 fragments at most per explosion.
-  const MAX_MOVING = 900;
-  const MAX_SETTLED = 1600;
+  const MAX_MOVING = 420;
+  const MAX_SETTLED = 700;
   const GRAVITY = 0.19;
 
   function initTntEasterEgg() {
@@ -3495,6 +3495,7 @@
     let viewHeight = window.innerHeight;
     let modeActive = false;
     let rafId = 0;
+    let loopTimer = 0;
     let previousTime = 0;
     let fragments = [];
     let settled = [];
@@ -3543,7 +3544,7 @@
     function resizeCanvas() {
       viewWidth = window.innerWidth;
       viewHeight = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 1.6);
+      dpr = Math.min(window.devicePixelRatio || 1, 1.2);
       canvas.width = Math.round(viewWidth * dpr);
       canvas.height = Math.round(viewHeight * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -3563,13 +3564,20 @@
         // TNTモード終了時だけ、破片と隠していた本体をまとめて元に戻す。
         for (const node of domDebris) node.remove();
         domDebris.clear();
-        for (const [el, visibility] of hiddenOriginals) {
-          if (el.isConnected) { el.style.visibility = visibility; delete el.dataset.tntBlastHidden; }
+        for (const [el, maskState] of hiddenOriginals) {
+          if (el.isConnected) {
+            el.style.maskImage = maskState.maskImage;
+            el.style.webkitMaskImage = maskState.webkitMaskImage;
+            el.style.maskRepeat = maskState.maskRepeat;
+            el.style.webkitMaskRepeat = maskState.webkitMaskRepeat;
+            delete el.dataset.tntBlastHidden;
+          }
         }
         hiddenOriginals.clear();
         fragments = []; settled = []; flashes = []; settledByColumn.clear();
         if (rafId) cancelAnimationFrame(rafId);
-        rafId = 0; previousTime = 0; renderFrame();
+        if (loopTimer) clearTimeout(loopTimer);
+        rafId = 0; loopTimer = 0; previousTime = 0; renderFrame();
       }
     }
 
@@ -3633,37 +3641,40 @@
 
 
     function blastPageElements(x, y) {
-      // TNT爆風内のページ要素を3pxタイルに分解。元要素はモード終了まで非表示のまま保持する。
+      // 元要素は消さず、爆風円の内側だけをマスクで透明化する。
+      // 破片は3x3pxのまま、生成数と複製DOM数を制限して軽量化。
       const radius = 178;
       const selector = [
         '#tier-tbody tr', '.rank-banner-box', '.modal-kit-item',
         '.modal-profile-header', '.modal-overall-banner', '.kit-tab',
-        '.kit-tier-list', '.tier-history-panel', '.tier-history-svg',
-        '.glass-nav', '.glow-box', 'button:not(#tnt-mode-toggle)',
-        'a[href]', 'img', '[role="button"]'
+        '.tier-history-panel', '.tier-history-svg',
+        '.glass-nav a', '.glass-nav button',
+        'button:not(#tnt-mode-toggle)', 'a[href]', 'img', '[role="button"]'
       ].join(',');
+      const MAX_DOM_TILES_PER_BLAST = 260;
+      const MAX_TOTAL_DOM_DEBRIS = 720;
 
-      // すでに飛び散っているDOM破片も爆風で再加速する。
+      // 既存の破片も爆風内にあるものだけ再加速する。
       for (const shard of Array.from(domDebris)) {
         if (!shard.isConnected) { domDebris.delete(shard); continue; }
         const r = shard.getBoundingClientRect();
         const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-        if (Math.hypot(cx - x, cy - y) > radius) continue;
-        const dx = cx - x, dy = cy - y, len = Math.hypot(dx, dy) || 1;
-        const tx = dx / len * randomBetween(115, 235) + randomBetween(-35, 35);
-        const ty = dy / len * randomBetween(95, 190) - randomBetween(55, 125);
-        const rot = randomBetween(-220, 220);
+        const dx = cx - x, dy = cy - y;
+        if (dx * dx + dy * dy > radius * radius) continue;
+        const len = Math.hypot(dx, dy) || 1;
+        const tx = dx / len * randomBetween(90, 175) + randomBetween(-24, 24);
+        const ty = dy / len * randomBetween(75, 145) - randomBetween(35, 90);
         shard.getAnimations().forEach(a => a.cancel());
         shard.style.left = `${r.left}px`; shard.style.top = `${r.top}px`;
         shard.style.transform = 'none';
         shard.animate([
           { transform: 'translate3d(0,0,0) rotate(0deg) scale(1)' },
-          { transform: `translate3d(${tx}px,${ty}px,0) rotate(${rot}deg) scale(.9)`, offset: .58 },
-          { transform: `translate3d(${tx * 1.12}px,${ty + 125}px,0) rotate(${rot * 1.25}deg) scale(.72)` }
-        ], { duration: randomBetween(650, 1050), easing: 'cubic-bezier(.08,.72,.18,1)', fill: 'forwards' });
+          { transform: `translate3d(${tx}px,${ty}px,0) rotate(${randomBetween(-150,150)}deg) scale(.9)`, offset: .58 },
+          { transform: `translate3d(${tx * 1.08}px,${ty + 85}px,0) rotate(${randomBetween(-210,210)}deg) scale(.72)` }
+        ], { duration: randomBetween(560, 850), easing: 'cubic-bezier(.08,.72,.18,1)', fill: 'forwards' });
       }
 
-      const candidates = Array.from(document.querySelectorAll(selector));
+      const candidates = document.querySelectorAll(selector);
       const picked = [];
       for (const el of candidates) {
         if (!(el instanceof HTMLElement) || !el.isConnected || el.dataset.tntBlastHidden === '1') continue;
@@ -3672,38 +3683,61 @@
         if (rect.width < 3 || rect.height < 3 || rect.bottom < 0 || rect.right < 0 || rect.top > viewHeight || rect.left > viewWidth) continue;
         const cx = Math.max(rect.left, Math.min(x, rect.right));
         const cy = Math.max(rect.top, Math.min(y, rect.bottom));
-        if (Math.hypot(cx - x, cy - y) > radius) continue;
+        if ((cx-x)*(cx-x) + (cy-y)*(cy-y) > radius*radius) continue;
         if (picked.some(parent => parent.contains(el))) continue;
         for (let i = picked.length - 1; i >= 0; i--) if (el.contains(picked[i])) picked.splice(i, 1);
         picked.push(el);
       }
 
       let created = 0;
-      const MAX_DOM_TILES_PER_BLAST = 1450;
       for (const el of picked) {
+        if (created >= MAX_DOM_TILES_PER_BLAST) break;
         const rect = el.getBoundingClientRect();
         if (!rect.width || !rect.height) continue;
-        if (!hiddenOriginals.has(el)) hiddenOriginals.set(el, el.style.visibility);
-        el.dataset.tntBlastHidden = '1';
-        el.style.visibility = 'hidden';
 
-        // 爆風円と要素矩形の交差部分だけを3x3pxに分割する。
+        // 同じ要素に複数回爆風が当たった場合も、穴を追加していく。
+        let state = hiddenOriginals.get(el);
+        if (!state) {
+          state = {
+            maskImage: el.style.maskImage,
+            webkitMaskImage: el.style.webkitMaskImage,
+            maskRepeat: el.style.maskRepeat,
+            webkitMaskRepeat: el.style.webkitMaskRepeat,
+            holes: []
+          };
+          hiddenOriginals.set(el, state);
+          el.dataset.tntBlastHidden = '1';
+        }
+        const localX = Math.max(0, Math.min(rect.width, x - rect.left));
+        const localY = Math.max(0, Math.min(rect.height, y - rect.top));
+        state.holes.push({ x: localX, y: localY, r: radius });
+        const circles = state.holes.map(h => `<circle cx="${h.x.toFixed(1)}" cy="${h.y.toFixed(1)}" r="${h.r}" fill="black"/>`).join('');
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${Math.ceil(rect.width)}" height="${Math.ceil(rect.height)}" viewBox="0 0 ${rect.width} ${rect.height}"><rect width="100%" height="100%" fill="white"/>${circles}</svg>`;
+        const maskUrl = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+        el.style.maskImage = maskUrl;
+        el.style.webkitMaskImage = maskUrl;
+        el.style.maskRepeat = 'no-repeat';
+        el.style.webkitMaskRepeat = 'no-repeat';
+
+        // 3px単位のサンプル。爆風の外側や要素の外側は生成しない。
         const left = Math.max(rect.left, x - radius), right = Math.min(rect.right, x + radius);
         const top = Math.max(rect.top, y - radius), bottom = Math.min(rect.bottom, y + radius);
-        for (let py = Math.floor(top / TILE) * TILE; py < bottom && created < MAX_DOM_TILES_PER_BLAST; py += TILE) {
-          for (let px = Math.floor(left / TILE) * TILE; px < right && created < MAX_DOM_TILES_PER_BLAST; px += TILE) {
-            const sx = px - rect.left + TILE / 2, sy = py - rect.top + TILE / 2;
-            if (sx < 0 || sy < 0 || sx > rect.width || sy > rect.height || Math.hypot(px + TILE/2 - x, py + TILE/2 - y) > radius) continue;
+        const area = Math.max(1, (right-left) * (bottom-top));
+        const estimated = area / (TILE*TILE);
+        const stride = estimated > 850 ? 9 : estimated > 420 ? 6 : 3;
+        for (let py = Math.floor(top / stride) * stride; py < bottom && created < MAX_DOM_TILES_PER_BLAST; py += stride) {
+          for (let px = Math.floor(left / stride) * stride; px < right && created < MAX_DOM_TILES_PER_BLAST; px += stride) {
+            const centerX = px + TILE/2, centerY = py + TILE/2;
+            if (centerX < rect.left || centerY < rect.top || centerX > rect.right || centerY > rect.bottom) continue;
+            const dx = centerX - x, dy = centerY - y;
+            if (dx*dx + dy*dy > radius*radius) continue;
             const shard = document.createElement('div');
             shard.className = 'tnt-dom-fragment';
             shard.dataset.tntDebris = String(++debrisSerial);
-            shard.style.left = `${px}px`; shard.style.top = `${py}px`;
-            shard.style.width = `${TILE}px`; shard.style.height = `${TILE}px`;
-            shard.style.overflow = 'hidden'; shard.style.position = 'fixed';
-            shard.style.pointerEvents = 'none'; shard.style.zIndex = '100004';
-            shard.style.contain = 'strict'; shard.style.willChange = 'transform';
+            shard.style.cssText = `left:${px}px;top:${py}px;width:${TILE}px;height:${TILE}px;overflow:hidden;position:fixed;pointer-events:none;z-index:100004;contain:strict;will-change:transform`;
             const piece = el.cloneNode(true);
-            piece.removeAttribute('id'); piece.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
+            piece.removeAttribute('id');
+            piece.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
             piece.style.setProperty('position', 'absolute', 'important');
             piece.style.setProperty('left', `${rect.left - px}px`, 'important');
             piece.style.setProperty('top', `${rect.top - py}px`, 'important');
@@ -3713,21 +3747,33 @@
             piece.style.setProperty('max-height', 'none', 'important');
             piece.style.setProperty('margin', '0', 'important');
             piece.style.setProperty('transform', 'none', 'important');
+            piece.style.setProperty('mask-image', 'none', 'important');
+            piece.style.setProperty('-webkit-mask-image', 'none', 'important');
             piece.style.setProperty('visibility', 'visible', 'important');
             piece.setAttribute('aria-hidden', 'true');
-            shard.appendChild(piece); document.body.appendChild(shard); domDebris.add(shard); created++;
+            shard.appendChild(piece);
+            document.body.appendChild(shard);
+            domDebris.add(shard);
+            created++;
 
-            const dx = px + TILE/2 - x, dy = py + TILE/2 - y, len = Math.hypot(dx, dy) || 1;
-            const speed = randomBetween(95, 205);
-            const tx = dx / len * speed + randomBetween(-48, 48);
-            const ty = dy / len * speed - randomBetween(65, 145);
+            const len = Math.hypot(dx, dy) || 1;
+            const speed = randomBetween(80, 165);
+            const tx = dx / len * speed + randomBetween(-32, 32);
+            const ty = dy / len * speed - randomBetween(45, 105);
             shard.animate([
               { transform: 'translate3d(0,0,0) rotate(0deg) scale(1)', opacity: 1 },
-              { transform: `translate3d(${tx * .62}px,${ty * .62}px,0) rotate(${randomBetween(-120,120)}deg) scale(1.08)`, opacity: 1, offset: .55 },
-              { transform: `translate3d(${tx}px,${ty + randomBetween(65,145)}px,0) rotate(${randomBetween(-240,240)}deg) scale(.9)`, opacity: 1 }
-            ], { duration: randomBetween(780, 1250), easing: 'cubic-bezier(.1,.72,.16,1)', fill: 'forwards' });
+              { transform: `translate3d(${tx*.58}px,${ty*.58}px,0) rotate(${randomBetween(-100,100)}deg) scale(1.04)`, opacity: 1, offset: .55 },
+              { transform: `translate3d(${tx}px,${ty+randomBetween(45,100)}px,0) rotate(${randomBetween(-190,190)}deg) scale(.88)`, opacity: 1 }
+            ], { duration: randomBetween(620, 900), easing: 'cubic-bezier(.1,.72,.16,1)', fill: 'forwards' });
           }
         }
+      }
+
+      // 古い破片を上限管理。TNTモード中の連鎖爆発に必要な範囲だけ保持する。
+      while (domDebris.size > MAX_TOTAL_DOM_DEBRIS) {
+        const oldest = domDebris.values().next().value;
+        if (!oldest) break;
+        oldest.remove(); domDebris.delete(oldest);
       }
     }
 
@@ -3781,7 +3827,7 @@
           age: 0, settled: false, docX: 0, docY: 0 });
       }
       settledByColumn = new Map(); settled.forEach(addSettledColumn);
-      flashes.push({ x, y, age: 0, maxAge: 29 });
+      flashes.push({ x, y, age: 0, maxAge: 22 });
       blastPageElements(x, y);
       startLoop();
     }
@@ -3887,14 +3933,11 @@
             continue;
           }
 
-          // Land on real page hit-targets/cards/rows; otherwise keep falling naturally.
-          const surface = getHitSurface(p.x + TILE / 2, p.y + TILE / 2);
-          if (surface) {
-            const rect = surface.getBoundingClientRect();
-            if (p.x + TILE >= rect.left && p.x <= rect.right && p.y + TILE >= rect.top && p.y <= rect.bottom) {
-              settleParticle(p);
-              fragments.splice(i, 1);
-            }
+          // elementFromPoint() per particle caused repeated layout work on mobile.
+          // Use a single lightweight viewport floor instead.
+          if (p.y + TILE >= viewHeight - 2) {
+            settleParticle(p, viewHeight - TILE + window.scrollY);
+            fragments.splice(i, 1);
           }
         }
       }
@@ -3912,7 +3955,11 @@
       updatePhysics(step);
       renderFrame();
       if (fragments.some(p => !p.settled) || flashes.length) {
-        rafId = requestAnimationFrame(tick);
+        loopTimer = window.setTimeout(() => {
+          loopTimer = 0;
+          if (modeActive) rafId = requestAnimationFrame(tick);
+          else { rafId = 0; previousTime = 0; }
+        }, 16);
       } else {
         rafId = 0;
         previousTime = 0;

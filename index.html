@@ -663,112 +663,25 @@
       animation: contentFadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
-    /* Scroll-triggered cinematic entrance: depth, stagger, a soft light sweep, and kit pops. */
-    @keyframes tierCinematicReveal {
-      0% {
-        opacity: 0;
-        transform: perspective(900px) translate3d(0, 44px, 0) scale(.94) rotateX(5deg);
-        filter: blur(8px) brightness(1.55) saturate(1.25);
-      }
-      42% {
-        opacity: 1;
-        transform: perspective(900px) translate3d(0, -5px, 0) scale(1.012) rotateX(0deg);
-        filter: blur(0) brightness(1.22) saturate(1.12);
-      }
-      68% {
-        transform: perspective(900px) translate3d(0, 2px, 0) scale(.998);
-        filter: blur(0) brightness(1.06);
-      }
-      100% {
-        opacity: 1;
-        transform: perspective(900px) translate3d(0, 0, 0) scale(1) rotateX(0deg);
-        filter: none;
-      }
+    /* Lightweight scroll reveal: avoid blur, per-cell overlays and nested animations. */
+    @keyframes tierFastReveal {
+      from { opacity: 0; transform: translate3d(0, 12px, 0); }
+      to   { opacity: 1; transform: translate3d(0, 0, 0); }
     }
-    @keyframes tierCellLightSweep {
-      0% { opacity: 0; transform: translateX(-135%) skewX(-18deg); }
-      22% { opacity: .72; }
-      100% { opacity: 0; transform: translateX(135%) skewX(-18deg); }
-    }
-    @keyframes tierBadgeHeroPop {
-      0% { opacity: 0; transform: translateY(16px) scale(.72) rotate(-5deg); filter: blur(5px); }
-      58% { opacity: 1; transform: translateY(-3px) scale(1.09) rotate(1.5deg); filter: blur(0) drop-shadow(0 0 18px rgba(168,85,247,.5)); }
-      78% { transform: translateY(1px) scale(.98) rotate(0); }
-      100% { opacity: 1; transform: translateY(0) scale(1) rotate(0); filter: none; }
-    }
-    @keyframes tierKitTilePop {
-      0% { opacity: 0; transform: translateY(13px) scale(.65) rotateY(-18deg); filter: blur(4px) brightness(1.8); }
-      68% { opacity: 1; transform: translateY(-2px) scale(1.1) rotateY(3deg); filter: blur(0) brightness(1.2); }
-      100% { opacity: 1; transform: translateY(0) scale(1) rotateY(0); filter: none; }
-    }
-    @keyframes tierSkinGlint {
-      0% { opacity: 0; transform: translateX(-140%) rotate(18deg); }
-      35% { opacity: .72; }
-      100% { opacity: 0; transform: translateX(150%) rotate(18deg); }
-    }
-
-    /* Rows remain hidden until their own section scrolls into view. */
     .tier-row-animated.tier-reveal-pending {
       opacity: 0;
-      transform: translate3d(0, 30px, 0) scale(.965);
-      filter: blur(5px);
-      will-change: opacity, transform, filter;
+      transform: translate3d(0, 10px, 0);
     }
     .tier-row-animated.tier-revealed {
-      animation: tierCinematicReveal 1180ms cubic-bezier(.16, 1, .3, 1) both;
+      animation: tierFastReveal 360ms cubic-bezier(.2,.75,.25,1) both;
       animation-delay: var(--reveal-delay, 0ms);
-      transform-origin: 50% 50%;
     }
-    .tier-row-animated.tier-revealed > td {
-      position: relative;
-      isolation: isolate;
-    }
-    .tier-row-animated.tier-revealed > td::after {
-      content: '';
-      position: absolute;
-      z-index: 3;
-      pointer-events: none;
-      top: 0;
-      bottom: 0;
-      left: -35%;
-      width: 32%;
-      opacity: 0;
-      background: linear-gradient(90deg, transparent, rgba(232,213,255,.22), rgba(192,132,252,.16), transparent);
-      animation: tierCellLightSweep 820ms ease-out both;
-      animation-delay: calc(var(--reveal-delay, 0ms) + 110ms);
-    }
-    .tier-row-animated.tier-revealed .rank-banner-box {
-      animation: tierBadgeHeroPop 760ms cubic-bezier(.2,.9,.25,1.3) both;
-      animation-delay: calc(var(--reveal-delay, 0ms) + 90ms);
-    }
-    .tier-row-animated.tier-revealed td:nth-child(2) img {
-      animation: tierSkinGlint 760ms ease-out both;
-      animation-delay: calc(var(--reveal-delay, 0ms) + 110ms);
-    }
-    .tier-row-animated.tier-revealed .kit-tier-item {
-      opacity: 0;
-      animation: tierKitTilePop 560ms cubic-bezier(.2,.85,.25,1.25) both;
-    }
-    .tier-row-animated.tier-revealed .kit-tier-item:nth-child(1) { animation-delay: calc(var(--reveal-delay, 0ms) + 130ms); }
-    .tier-row-animated.tier-revealed .kit-tier-item:nth-child(2) { animation-delay: calc(var(--reveal-delay, 0ms) + 170ms); }
-    .tier-row-animated.tier-revealed .kit-tier-item:nth-child(3) { animation-delay: calc(var(--reveal-delay, 0ms) + 210ms); }
-    .tier-row-animated.tier-revealed .kit-tier-item:nth-child(4) { animation-delay: calc(var(--reveal-delay, 0ms) + 250ms); }
-    .tier-row-animated.tier-revealed .kit-tier-item:nth-child(5) { animation-delay: calc(var(--reveal-delay, 0ms) + 290ms); }
-    .tier-row-animated.tier-revealed .kit-tier-item:nth-child(6) { animation-delay: calc(var(--reveal-delay, 0ms) + 330ms); }
-    .tier-row-animated.tier-revealed .kit-tier-item:nth-child(7) { animation-delay: calc(var(--reveal-delay, 0ms) + 370ms); }
-    .tier-row-animated.tier-revealed .kit-tier-item:nth-child(8) { animation-delay: calc(var(--reveal-delay, 0ms) + 410ms); }
-    .tier-row-animated.tier-revealed .kit-tier-item:nth-child(9) { animation-delay: calc(var(--reveal-delay, 0ms) + 450ms); }
-    .tier-row-animated.tier-revealed .kit-tier-item:nth-child(10) { animation-delay: calc(var(--reveal-delay, 0ms) + 490ms); }
-    .tier-row-animated.tier-revealed .kit-tier-item:nth-child(11) { animation-delay: calc(var(--reveal-delay, 0ms) + 530ms); }
-    .tier-row-animated.tier-revealed .kit-tier-item:nth-child(12) { animation-delay: calc(var(--reveal-delay, 0ms) + 570ms); }
     @media (prefers-reduced-motion: reduce) {
-      .tier-row-animated.tier-reveal-pending { opacity: 1; transform: none; filter: none; }
-      .tier-row-animated.tier-revealed,
-      .tier-row-animated.tier-revealed > td,
-      .tier-row-animated.tier-revealed > td::after,
-      .tier-row-animated.tier-revealed .rank-banner-box,
-      .tier-row-animated.tier-revealed td:nth-child(2) img,
-      .tier-row-animated.tier-revealed .kit-tier-item { animation: none !important; opacity: 1; filter: none; }
+      .tier-row-animated.tier-reveal-pending {
+        opacity: 1;
+        transform: none;
+      }
+      .tier-row-animated.tier-revealed { animation: none !important; opacity: 1; }
     }
 
     @keyframes scanWave {
@@ -1352,21 +1265,26 @@
       const clickCtx = clickCanvas.getContext('2d');
 
       function resizeCanvases() {
-        bgCanvas.width = window.innerWidth;
-        bgCanvas.height = window.innerHeight;
-        clickCanvas.width = window.innerWidth;
-        clickCanvas.height = window.innerHeight;
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.35);
+        for (const canvas of [bgCanvas, clickCanvas]) {
+          canvas.width = Math.round(window.innerWidth * dpr);
+          canvas.height = Math.round(window.innerHeight * dpr);
+          canvas.style.width = window.innerWidth + 'px';
+          canvas.style.height = window.innerHeight + 'px';
+          const ctx = canvas.getContext('2d');
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
       }
       resizeCanvases();
       window.addEventListener('resize', resizeCanvases);
 
       const backgroundParticles = [];
-      const particleCount = 45;
+      const particleCount = 22;
 
       for (let i = 0; i < particleCount; i++) {
         backgroundParticles.push({
-          x: Math.random() * bgCanvas.width,
-          y: Math.random() * bgCanvas.height,
+          x: Math.random() * window.innerWidth,
+          y: Math.random() * window.innerHeight,
           size: Math.random() * 2.5 + 1,
           speedX: (Math.random() - 0.5) * 0.4,
           speedY: -Math.random() * 0.6 - 0.2,
@@ -1376,28 +1294,26 @@
       }
 
       function animate() {
-        bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+        bgCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
         backgroundParticles.forEach(p => {
           bgCtx.beginPath();
           bgCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
           bgCtx.fillStyle = p.color;
           bgCtx.globalAlpha = p.opacity;
-          bgCtx.shadowBlur = 8;
-          bgCtx.shadowColor = '#c084fc';
           bgCtx.fill();
 
           p.x += p.speedX;
           p.y += p.speedY;
 
           if (p.y < -10) {
-            p.y = bgCanvas.height + 10;
-            p.x = Math.random() * bgCanvas.width;
+            p.y = window.innerHeight + 10;
+            p.x = Math.random() * window.innerWidth;
           }
-          if (p.x < -10) p.x = bgCanvas.width + 10;
-          if (p.x > bgCanvas.width + 10) p.x = -10;
+          if (p.x < -10) p.x = window.innerWidth + 10;
+          if (p.x > window.innerWidth + 10) p.x = -10;
         });
 
-        clickCtx.clearRect(0, 0, clickCanvas.width, clickCanvas.height);
+        clickCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
         for (let i = clickParticles.length - 1; i >= 0; i--) {
           const cp = clickParticles[i];
           cp.life++;
@@ -1407,8 +1323,6 @@
           clickCtx.arc(cp.x, cp.y, cp.size, 0, Math.PI * 2);
           clickCtx.fillStyle = cp.color;
           clickCtx.globalAlpha = cp.alpha;
-          clickCtx.shadowBlur = 12;
-          clickCtx.shadowColor = '#e879f9';
           clickCtx.fill();
 
           cp.x += cp.vx;
@@ -1421,8 +1335,27 @@
           }
         }
 
-        requestAnimationFrame(animate);
+        bgCtx.globalAlpha = 1;
+        clickCtx.globalAlpha = 1;
+        if (!document.hidden) requestAnimationFrame(animate);
       }
+      let particleFrame = 0;
+      function startParticleLoop() {
+        if (particleFrame || document.hidden) return;
+        particleFrame = requestAnimationFrame(function tick() {
+          particleFrame = 0;
+          animate();
+        });
+      }
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          if (particleFrame) cancelAnimationFrame(particleFrame);
+          particleFrame = 0;
+        } else {
+          startParticleLoop();
+        }
+      });
+      // animate() schedules the next frame only while visible.
       animate();
 
       setLanguage(detectInitialLang(), false);
@@ -2320,7 +2253,7 @@
             .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
           visibleEntries.forEach((entry, index) => {
             const row = entry.target;
-            row.style.setProperty('--reveal-delay', `${index * 72}ms`);
+            row.style.setProperty('--reveal-delay', `${Math.min(index, 3) * 24}ms`);
             row.classList.remove('tier-reveal-pending');
             row.classList.add('tier-revealed');
             observer.unobserve(row);
@@ -2332,8 +2265,8 @@
           });
         }, {
           root: null,
-          rootMargin: '0px 0px -6% 0px',
-          threshold: 0.08
+          rootMargin: '160px 0px 160px 0px',
+          threshold: 0.01
         });
         revealRows.forEach(row => revealObserver.observe(row));
       } else {
